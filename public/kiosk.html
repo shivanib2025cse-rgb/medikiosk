@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediKiosk — Patient Self-Service Intake Terminal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body style="background: #f1f5f9;">
+
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-logo">MK</div>
+      <div class="brand-text">
+        <h1>MediKiosk Terminal</h1>
+        <p>AIIA New Delhi OPD Kiosk #04</p>
+      </div>
+    </a>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <span style="font-size: 0.85rem; font-weight: 600;">Select Language:</span>
+      <select id="langSelect" class="form-control" style="width: 140px; padding: 0.4rem;">
+        <option value="hi">हिंदी (Hindi)</option>
+        <option value="en" selected>English</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="te">తెలుగు (Telugu)</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 1000px;">
+
+    <!-- Kiosk Progress Bar -->
+    <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; background: white; padding: 1rem; border-radius: 12px; border: 1px solid var(--border);">
+      <div id="stepIndicator1" class="badge badge-blue">1. Aadhaar / ABHA Auth</div>
+      <div id="stepIndicator2" class="badge">2. Mode & Consent</div>
+      <div id="stepIndicator3" class="badge">3. Clinical Intake & Voice</div>
+      <div id="stepIndicator4" class="badge">4. Document Scanner</div>
+      <div id="stepIndicator5" class="badge">5. Finish</div>
+    </div>
+
+    <!-- Step 1: Aadhaar Auth -->
+    <div id="step1Card" class="card">
+      <h3 class="card-title">🔐 Patient Identification (Aadhaar / ABHA ID)</h3>
+      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+        Enter your 12-digit Aadhaar number or ABHA ID to retrieve your medical history across connected hospitals.
+      </p>
+
+      <div class="form-group">
+        <label class="form-label">Aadhaar / ABHA ID Number</label>
+        <input type="text" id="aadhaarInput" class="form-control" value="987654321098" placeholder="Enter 12-digit Aadhaar number">
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="nameInput" class="form-control" value="Ramesh Sharma">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age & Gender</label>
+          <div style="display: flex; gap: 10px;">
+            <input type="number" id="ageInput" class="form-control" value="52" placeholder="Age">
+            <select id="genderInput" class="form-control">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="goToStep(2)" style="width: 100%; margin-top: 1rem; padding: 1rem;">
+        Proceed to Consent & Intake Mode &rarr;
+      </button>
+    </div>
+
+    <!-- Step 2: Mode & Consent -->
+    <div id="step2Card" class="card" style="display: none;">
+      <h3 class="card-title">📜 Audio Consent & Department Intake Mode</h3>
+
+      <!-- Audio Consent Box -->
+      <div style="background: var(--primary-light); padding: 1.2rem; border-radius: 10px; border: 1px solid var(--primary); margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <strong>🔊 DPDP Act 2023 Audio Consent Guidance</strong>
+            <p id="consentAudioText" style="font-size: 0.9rem; color: var(--primary-dark); margin-top: 0.3rem;">
+              "आपकी सहमति से आपकी स्वास्थ्य जानकारी डॉक्टर और अस्पताल नेटवर्क के साथ सुरक्षित रूप से साझा की जाएगी।"
+            </p>
+          </div>
+          <button class="btn btn-outline" onclick="playAudioConsent()">▶ Listen</button>
+        </div>
+        <label style="display: flex; align-items: center; gap: 10px; margin-top: 1rem; font-weight: 600; cursor: pointer;">
+          <input type="checkbox" id="consentCheckbox" checked style="width: 18px; height: 18px;">
+          I grant consent to record clinical history per Digital Personal Data Protection Act 2023.
+        </label>
+      </div>
+
+      <label class="form-label" style="font-size: 1.1rem; margin-bottom: 0.8rem;">Select Healthcare Intake Framework:</label>
+      <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div id="modeAllopathic" class="card" style="cursor: pointer; border: 2px solid var(--primary); background: var(--primary-light);" onclick="selectMode('ALLOPATHIC')">
+          <h4>🩺 Allopathic Standard Intake</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">
+            General Medicine, Cardiology, Neurology, Orthopedics (SOCRATES HPI framework).
+          </p>
+        </div>
+        <div id="modeAyush" class="card" style="cursor: pointer; border: 2px solid var(--border);" onclick="selectMode('AYUSH')">
+          <h4>🌿 AYUSH Ayurvedic Intake</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">
+            AIIA Kaya Chikitsa, Panchakarma (Dashavidha Pariksha, Prakriti & Agni assessment).
+          </p>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem;">
+        <button class="btn btn-outline" onclick="goToStep(1)">Back</button>
+        <button class="btn btn-primary" onclick="goToStep(3)" style="flex: 1;">Start Conversational Intake &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Conversational Intake (Voice + Touch) -->
+    <div id="step3Card" class="card" style="display: none;">
+      <div class="kiosk-header">
+        <div>
+          <h3 style="margin: 0;">AI Multilingual Clinical Interview</h3>
+          <p id="kioskSubheading" style="font-size: 0.85rem; opacity: 0.9; margin-top: 0.2rem;">Listening via Voice & Touch Assistant...</p>
+        </div>
+        <div class="voice-wave" id="voiceVisualizer">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- AI Prompt Box -->
+      <div style="background: #f8fafc; padding: 1.2rem; border-radius: 10px; border-left: 5px solid var(--primary); margin-bottom: 1.5rem;">
+        <div style="font-weight: 700; font-size: 1.1rem; color: var(--primary-dark);" id="aiQuestionTitle">
+          Question 1: What is your primary health concern today?
+        </div>
+        <p id="aiQuestionSub" style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.3rem;">
+          Speak into the microphone OR tap any option below:
+        </p>
+      </div>
+
+      <!-- Live Voice Recording Animation -->
+      <div style="display: flex; gap: 10px; align-items: center; background: white; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 1.5rem;">
+        <button id="micBtn" class="btn btn-danger" onclick="toggleVoiceRecording()">🎙️ Mic ON</button>
+        <div id="voiceStatus" style="font-size: 0.9rem; color: var(--text-muted); flex: 1;">
+          Live Transcript: "सीने में भारीपन और दोनों घुटनों में दर्द है..."
+        </div>
+      </div>
+
+      <!-- Intake Form / Option Inputs -->
+      <div id="intakeQuestionsContainer">
+        <!-- Dynamic Questions Injected Here -->
+      </div>
+
+      <!-- Red Flag Simulation Buttons -->
+      <div style="margin-top: 1.5rem; background: var(--danger-light); padding: 1rem; border-radius: 8px; border: 1px solid var(--danger);">
+        <strong style="color: var(--danger); font-size: 0.85rem;">⚡ Emergency Red-Flag Trigger Simulation:</strong>
+        <div style="display: flex; gap: 10px; margin-top: 0.5rem; flex-wrap: wrap;">
+          <button class="btn btn-outline" style="border-color: var(--danger); color: var(--danger); font-size: 0.8rem;" onclick="triggerRedFlag('Severe crushing chest pain with radiation to arm')">
+            🚨 Select Chest Pain (Red Flag)
+          </button>
+          <button class="btn btn-outline" style="border-color: var(--danger); color: var(--danger); font-size: 0.8rem;" onclick="triggerRedFlag('Sudden facial asymmetry and arm weakness')">
+            🚨 Select Stroke Symptoms (Red Flag)
+          </button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+        <button class="btn btn-outline" onclick="goToStep(2)">Back</button>
+        <button class="btn btn-primary" onclick="goToStep(4)" style="flex: 1;">Proceed to Document Scanner &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Medical Document OCR Scanner -->
+    <div id="step4Card" class="card" style="display: none;">
+      <h3 class="card-title">📄 Scan & Digitization of Prior Prescriptions & Lab Reports</h3>
+      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+        Upload physical paper prescriptions, lab reports, or discharge summaries. MediKiosk OCR extracts diagnoses, active medications, and flags abnormal lab values.
+      </p>
+
+      <div style="border: 2px dashed var(--primary); background: var(--primary-light); padding: 2.5rem; text-align: center; border-radius: 12px; margin-bottom: 1.5rem; cursor: pointer;" onclick="triggerFileUpload()">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">📥</div>
+        <h4 style="color: var(--primary-dark);">Click or Drag Prior Prescription / Lab PDF here</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;">Supports handwritten & printed medical documents (Hindi & English)</p>
+        <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect(event)">
+      </div>
+
+      <!-- OCR Extracted Results Box -->
+      <div id="ocrResultBox" style="display: none; background: white; border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+          <h4 style="color: var(--success); display: flex; align-items: center; gap: 6px;">
+            ✅ OCR Extraction Complete (<span id="ocrFileName">Prescription_AIIA_Nov2025.jpg</span>)
+          </h4>
+          <span class="badge badge-green">98.4% Confidence</span>
+        </div>
+        
+        <div class="grid-2">
+          <div style="background: #f8fafc; padding: 0.8rem; border-radius: 8px;">
+            <strong style="font-size: 0.85rem; color: var(--text-muted);">Extracted Medications:</strong>
+            <ul id="ocrMedList" style="margin-left: 1.2rem; font-size: 0.9rem; margin-top: 0.4rem;">
+              <li>Tab. Amlodipine 5mg OD</li>
+              <li>Sanjivani Vati 250mg BD</li>
+            </ul>
+          </div>
+          <div style="background: var(--danger-light); padding: 0.8rem; border-radius: 8px; border: 1px solid #fca5a5;">
+            <strong style="font-size: 0.85rem; color: var(--danger);">Out-of-Range Lab Highlights:</strong>
+            <ul id="ocrLabList" style="margin-left: 1.2rem; font-size: 0.9rem; margin-top: 0.4rem; color: var(--danger); font-weight: 600;">
+              <li>HbA1c: 8.5% (HIGH)</li>
+              <li>Total Cholesterol: 235 mg/dL (HIGH)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem;">
+        <button class="btn btn-outline" onclick="goToStep(3)">Back</button>
+        <button class="btn btn-primary" onclick="submitKioskIntake()" style="flex: 1; padding: 1rem; font-size: 1.05rem;">
+          🚀 Complete Kiosk Intake & Push to Doctor Dashboard &rarr;
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 5: Finished Receipt Token -->
+    <div id="step5Card" class="card" style="display: none; text-align: center; padding: 3rem 2rem;">
+      <div style="font-size: 4rem; margin-bottom: 0.5rem;">🎉</div>
+      <h2 style="color: var(--success); font-size: 2rem;">Intake Completed Successfully!</h2>
+      <p style="color: var(--text-muted); margin-top: 0.5rem;">
+        Your clinical intake summary and digitized documents have been linked to your Aadhaar/ABHA ID and pushed to the physician's screen.
+      </p>
+
+      <div style="background: #f8fafc; max-width: 400px; margin: 2rem auto; padding: 1.5rem; border-radius: 12px; border: 2px dashed var(--primary);">
+        <span class="badge badge-blue" style="font-size: 0.8rem;">OPD Consultation Token</span>
+        <h1 id="tokenDisplay" style="font-size: 3rem; font-weight: 900; color: var(--primary-dark); margin: 0.5rem 0;">OPD-042</h1>
+        <p style="font-size: 0.9rem; font-weight: 600;">Patient: <span id="tokenPatientName">Ramesh Sharma</span></p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Please proceed to Room 104 (Kaya Chikitsa OPD)</p>
+      </div>
+
+      <a href="doctor.html" class="btn btn-ayush" style="padding: 0.9rem 2rem;">Open Doctor Dashboard to View Intake &rarr;</a>
+    </div>
+
+  </main>
+
+  <!-- Emergency Red Flag Alert Modal -->
+  <div id="redFlagModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div style="display: flex; align-items: center; gap: 12px; color: var(--danger); margin-bottom: 1rem;">
+        <span style="font-size: 2.5rem;">🚨</span>
+        <div>
+          <h2 style="font-size: 1.4rem;">EMERGENCY TRIAGE ALERT</h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Critical Symptom Detected by AI Engine</p>
+        </div>
+      </div>
+      <p style="font-size: 1.05rem; font-weight: 600; color: #7f1d1d; margin-bottom: 1rem;" id="redFlagText">
+        "Severe crushing chest pain with radiation to arm"
+      </p>
+      <div style="background: #fef2f2; padding: 1rem; border-radius: 8px; font-size: 0.9rem; color: #991b1b; margin-bottom: 1.5rem;">
+        ⚠️ Patient has been automatically moved to <strong>TOP PRIORITY EMERGENCY QUEUE</strong> on the Doctor's Workstation. Emergency Triage Nurse alerted.
+      </div>
+      <button class="btn btn-danger" style="width: 100%; padding: 0.8rem;" onclick="closeRedFlagModal()">
+        Acknowledge Emergency & Continue Intake
+      </button>
+    </div>
+  </div>
+
+  <script src="kioskApp.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediKiosk — Inter-Hospital, Diagnostic & Pharmacy Network Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body style="background: #f8fafc;">
+
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-logo">MK</div>
+      <div class="brand-text">
+        <h1>MediKiosk Interconnected Network</h1>
+        <p>Aadhaar Unified Health Record (UHR) Ecosystem</p>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="kiosk.html" class="nav-btn">📱 Kiosk Terminal</a>
+      <a href="doctor.html" class="nav-btn">🩺 Doctor Dashboard</a>
+      <a href="network.html" class="nav-btn active">🌐 Network Hub</a>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 1400px;">
+
+    <!-- Navigation Tabs -->
+    <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: white; padding: 0.8rem; border-radius: 12px; border: 1px solid var(--border);">
+      <button id="tabBtnUHR" class="nav-btn active" onclick="switchNetworkTab('UHR')">🆔 Aadhaar UHR Explorer</button>
+      <button id="tabBtnLab" class="nav-btn" onclick="switchNetworkTab('LAB')">🧪 Diagnostic Lab Network</button>
+      <button id="tabBtnPharmacy" class="nav-btn" onclick="switchNetworkTab('PHARMACY')">💊 Pharmacy Dispatch Network</button>
+    </div>
+
+    <!-- TAB 1: Aadhaar Unified Health Record Explorer -->
+    <div id="tabUHR" class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
+        <h3 class="card-title" style="margin: 0; color: var(--primary-dark);">
+          🆔 Cross-Hospital Longitudinal Medical History (Aadhaar Linked)
+        </h3>
+        <span class="badge badge-green">ABDM & FHIR Interoperability Active</span>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.2rem; border-radius: 10px; border: 1px solid var(--border);">
+        <input type="text" id="aadhaarSearchInput" class="form-control" value="9876-5432-1098" placeholder="Enter 12-digit Aadhaar ID..." style="flex: 1;">
+        <button class="btn btn-primary" onclick="searchUHR()">🔍 Fetch Cross-Hospital History</button>
+      </div>
+
+      <!-- Patient Demographics Banner -->
+      <div id="uhrPatientHeader" style="background: white; border: 1px solid var(--border); padding: 1.2rem; border-radius: 10px; margin-bottom: 1.5rem; border-left: 5px solid var(--ayush-green);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h2 id="uhrName" style="font-size: 1.4rem; font-weight: 800;">Ramesh Sharma</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;" id="uhrMeta">
+              Age: 52M | Aadhaar: 9876-5432-1098 | ABHA: 91-8765-4321-0987 | Blood Group: B+
+            </p>
+          </div>
+          <span class="badge badge-blue">Verified Patient Identity</span>
+        </div>
+      </div>
+
+      <!-- Synchronized Medical Records Timeline -->
+      <h4 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">🏥 Connected Hospital Records Timeline:</h4>
+      <div id="uhrTimelineContainer">
+        <!-- Records loaded dynamically -->
+      </div>
+    </div>
+
+    <!-- TAB 2: Diagnostic Lab Network -->
+    <div id="tabLab" class="card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
+        <h3 class="card-title" style="margin: 0; color: var(--primary-dark);">
+          🧪 Connected Diagnostic & Pathology Lab Portal
+        </h3>
+        <span class="badge badge-blue">Central Hospital Diagnostic Node</span>
+      </div>
+
+      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+        Diagnostic test requests dispatched directly from doctor workstations across connected hospital OPDs. Upload lab test results to auto-sync abnormal values back to the physician and patient Aadhaar profile.
+      </p>
+
+      <div id="labOrdersList">
+        <!-- Lab orders rendered here -->
+      </div>
+    </div>
+
+    <!-- TAB 3: Pharmacy Fulfillment Network -->
+    <div id="tabPharmacy" class="card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
+        <h3 class="card-title" style="margin: 0; color: var(--ayush-green);">
+          💊 Connected Pharmacy & Jan Aushadhi Fulfillment Portal
+        </h3>
+        <span class="badge badge-green">Pharmacy Node #108 (Jan Aushadhi)</span>
+      </div>
+
+      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+        Electronic prescriptions routed from doctor workstations directly to hospital and external Jan Aushadhi pharmacies.
+      </p>
+
+      <div id="prescriptionsList">
+        <!-- Prescriptions rendered here -->
+      </div>
+    </div>
+
+  </main>
+
+  <script src="networkApp.js"></script>
+</body>
+</html>
