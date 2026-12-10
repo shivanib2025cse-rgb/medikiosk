@@ -1,3 +1,6 @@
+let lastLabSnapshot = '';
+let lastRxSnapshot = '';
+
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
@@ -135,6 +138,9 @@ async function loadLabOrders() {
     const res = await fetch('/api/lab/orders');
     const data = await res.json();
     if (data.success && data.labOrders) {
+      const snapshot = JSON.stringify(data.labOrders);
+      if (snapshot === lastLabSnapshot) return; // nothing changed: don't redraw
+      lastLabSnapshot = snapshot;
       renderLabOrders(data.labOrders);
     }
   } catch (err) {
@@ -229,6 +235,9 @@ async function loadPharmacyPrescriptions() {
     const res = await fetch('/api/pharmacy/prescriptions');
     const data = await res.json();
     if (data.success && data.prescriptions) {
+      const snapshot = JSON.stringify(data.prescriptions);
+      if (snapshot === lastRxSnapshot) return; // nothing changed: don't redraw
+      lastRxSnapshot = snapshot;
       renderPharmacyPrescriptions(data.prescriptions);
     }
   } catch (err) {

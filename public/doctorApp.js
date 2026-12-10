@@ -53,9 +53,11 @@ async function loadDoctorQueue(isAutoRefresh) {
       doctorState.queue.find(p => p.id === doctorState.activePatient.id);
 
     if (stillThere) {
-      // Keep the doctor's unsaved edits: only refresh the list, not the open patient
+      // Keep the doctor's unsaved edits: only refresh the list, and only if it changed
       doctorState.activePatient = stillThere;
-      renderQueue();
+      const snapshot = JSON.stringify(doctorState.queue);
+      if (snapshot !== doctorState.lastSnapshot) renderQueue();
+      doctorState.lastSnapshot = snapshot;
     } else {
       selectPatient(doctorState.queue[0].id);
     }
