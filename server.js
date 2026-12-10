@@ -214,7 +214,9 @@ const EMERGENCY_TERMS = [
   'breathlessness at rest', 'severe bleeding', 'unconscious', 'fainted', 'seizure', 'fits',
   'suicidal', 'poison', 'snake bite', 'severe burn',
   // Hindi / Tamil common phrases
-  'सीने में दर्द', 'सांस नहीं', 'நெஞ்சு வலி', 'மூச்சு திணறல்'
+  'सीने में दर्द', 'सीने में तेज़ दर्द', 'सांस नहीं', 'बेहोश',
+  'நெஞ்சு வலி', 'நெஞ்சுவலி', 'மூச்சு திணறல்', 'மயக்கம்',
+  'ఛాతీ నొప్పి', 'ఊపిరి ఆడటం లేదు', 'స్పృహ తప్పి'
 ];
 const URGENT_TERMS = [
   'chest discomfort', 'chest heaviness', 'palpitation', 'high fever', 'blood in', 'vomiting blood',
