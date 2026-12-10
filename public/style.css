@@ -172,6 +172,12 @@ body {
 }
 .btn-ayush:hover { background: #166534; }
 
+.btn-violet {
+  background: #7c3aed;
+  color: white;
+}
+.btn-violet:hover { background: #6d28d9; }
+
 .btn-danger {
   background: var(--danger);
   color: white;
