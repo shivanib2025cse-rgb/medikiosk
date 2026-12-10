@@ -47,19 +47,20 @@
 
       <div class="form-group">
         <label class="form-label">Aadhaar / ABHA ID Number</label>
-        <input type="text" id="aadhaarInput" class="form-control" value="987654321098" placeholder="Enter 12-digit Aadhaar number">
+        <input type="text" id="aadhaarInput" class="form-control" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Enter 12-digit Aadhaar number">
       </div>
 
       <div class="grid-2">
         <div class="form-group">
           <label class="form-label">Full Name</label>
-          <input type="text" id="nameInput" class="form-control" value="Ramesh Sharma">
+          <input type="text" id="nameInput" class="form-control" maxlength="100" placeholder="Patient full name">
         </div>
         <div class="form-group">
           <label class="form-label">Age & Gender</label>
           <div style="display: flex; gap: 10px;">
-            <input type="number" id="ageInput" class="form-control" value="52" placeholder="Age">
+            <input type="number" id="ageInput" class="form-control" min="0" max="120" placeholder="Age">
             <select id="genderInput" class="form-control">
+              <option value="" selected disabled>Gender</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
               <option value="Other">Other</option>
@@ -68,6 +69,14 @@
         </div>
       </div>
 
+      <div class="form-group">
+        <label class="form-label">Mobile Number (optional)</label>
+        <input type="tel" id="phoneInput" class="form-control" maxlength="20" placeholder="+91 XXXXX XXXXX">
+      </div>
+
+      <button class="btn btn-outline" onclick="fillDemoPatient()" style="width: 100%; margin-top: 0.5rem; font-size: 0.85rem;">
+        🧪 Fill demo patient (for presentations)
+      </button>
       <button class="btn btn-primary" onclick="goToStep(2)" style="width: 100%; margin-top: 1rem; padding: 1rem;">
         Proceed to Consent & Intake Mode &rarr;
       </button>
@@ -89,7 +98,7 @@
           <button class="btn btn-outline" onclick="playAudioConsent()">▶ Listen</button>
         </div>
         <label style="display: flex; align-items: center; gap: 10px; margin-top: 1rem; font-weight: 600; cursor: pointer;">
-          <input type="checkbox" id="consentCheckbox" checked style="width: 18px; height: 18px;">
+          <input type="checkbox" id="consentCheckbox" style="width: 18px; height: 18px;">
           I grant consent to record clinical history per Digital Personal Data Protection Act 2023.
         </label>
       </div>
@@ -140,9 +149,9 @@
 
       <!-- Live Voice Recording Animation -->
       <div style="display: flex; gap: 10px; align-items: center; background: white; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 1.5rem;">
-        <button id="micBtn" class="btn btn-danger" onclick="toggleVoiceRecording()">🎙️ Mic ON</button>
+        <button id="micBtn" class="btn btn-outline" onclick="toggleVoiceRecording()">🎙️ Tap to speak</button>
         <div id="voiceStatus" style="font-size: 0.9rem; color: var(--text-muted); flex: 1;">
-          Live Transcript: "सीने में भारीपन और दोनों घुटनों में दर्द है..."
+          Tap the mic to answer by voice, or type your answers below.
         </div>
       </div>
 
@@ -190,7 +199,7 @@
           <h4 style="color: var(--success); display: flex; align-items: center; gap: 6px;">
             ✅ OCR Extraction Complete (<span id="ocrFileName">Prescription_AIIA_Nov2025.jpg</span>)
           </h4>
-          <span class="badge badge-green">98.4% Confidence</span>
+          <span class="badge badge-yellow">Demo OCR — doctor to verify</span>
         </div>
         
         <div class="grid-2">
@@ -213,7 +222,7 @@
 
       <div style="display: flex; gap: 1rem;">
         <button class="btn btn-outline" onclick="goToStep(3)">Back</button>
-        <button class="btn btn-primary" onclick="submitKioskIntake()" style="flex: 1; padding: 1rem; font-size: 1.05rem;">
+        <button id="submitIntakeBtn" class="btn btn-primary" onclick="submitKioskIntake()" style="flex: 1; padding: 1rem; font-size: 1.05rem;">
           🚀 Complete Kiosk Intake & Push to Doctor Dashboard &rarr;
         </button>
       </div>
@@ -229,12 +238,18 @@
 
       <div style="background: #f8fafc; max-width: 400px; margin: 2rem auto; padding: 1.5rem; border-radius: 12px; border: 2px dashed var(--primary);">
         <span class="badge badge-blue" style="font-size: 0.8rem;">OPD Consultation Token</span>
-        <h1 id="tokenDisplay" style="font-size: 3rem; font-weight: 900; color: var(--primary-dark); margin: 0.5rem 0;">OPD-042</h1>
-        <p style="font-size: 0.9rem; font-weight: 600;">Patient: <span id="tokenPatientName">Ramesh Sharma</span></p>
+        <h1 id="tokenDisplay" style="font-size: 3rem; font-weight: 900; color: var(--primary-dark); margin: 0.5rem 0;">—</h1>
+        <p style="font-size: 0.9rem; font-weight: 600;">Patient: <span id="tokenPatientName"></span></p>
         <p style="font-size: 0.85rem; color: var(--text-muted);">Please proceed to Room 104 (Kaya Chikitsa OPD)</p>
       </div>
 
-      <a href="doctor.html" class="btn btn-ayush" style="padding: 0.9rem 2rem;">Open Doctor Dashboard to View Intake &rarr;</a>
+      <p id="tokenPriorityNote" style="display: none; max-width: 520px; margin: 0 auto 1.5rem; padding: 0.9rem; border-radius: 8px; background: var(--danger-light); color: var(--danger); font-weight: 700;"></p>
+
+      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-outline" onclick="window.print()" style="padding: 0.9rem 1.5rem;">🖨️ Print Token</button>
+        <button class="btn btn-primary" onclick="resetKiosk()" style="padding: 0.9rem 1.5rem;">➕ Next Patient</button>
+        <a href="doctor.html" class="btn btn-ayush" style="padding: 0.9rem 2rem;">Open Doctor Dashboard &rarr;</a>
+      </div>
     </div>
 
   </main>

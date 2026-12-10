@@ -1,12 +1,40 @@
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+  ));
+}
+
+function maskAadhaar(id) {
+  const digits = String(id || '').replace(/\D/g, '');
+  return digits.length === 12 ? `XXXX-XXXX-${digits.slice(8)}` : 'N/A';
+}
+
+// Don't redraw while someone is typing lab results
+function isTypingInList(listId) {
+  const active = document.activeElement;
+  const list = document.getElementById(listId);
+  return active && list && list.contains(active) && active.tagName === 'INPUT';
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   const aadhaarParam = urlParams.get('aadhaar');
-  if (aadhaarParam) {
-    document.getElementById('aadhaarSearchInput').value = aadhaarParam;
+  const input = document.getElementById('aadhaarSearchInput');
+  if (aadhaarParam) input.value = aadhaarParam;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') searchUHR(); });
+
+  if (input.value.trim()) {
+    searchUHR();
+  } else {
+    document.getElementById('uhrName').innerText = 'Search a patient';
+    document.getElementById('uhrMeta').innerText = 'Enter a 12-digit Aadhaar number above to view their records.';
   }
-  searchUHR();
   loadLabOrders();
   loadPharmacyPrescriptions();
+  setInterval(() => {
+    if (!isTypingInList('labOrdersList')) loadLabOrders();
+    loadPharmacyPrescriptions();
+  }, 5000);
 });
 
 function switchNetworkTab(tabName) {
@@ -38,7 +66,7 @@ async function searchUHR() {
   }
 
   try {
-    const res = await fetch(`/api/uhr/${cleanedVal || '987654321098'}`);
+    const res = await fetch(`/api/uhr/${cleanedVal}`);
     const data = await res.json();
     if (data.success && data.patient) {
       renderUHR(data.patient);
@@ -55,7 +83,7 @@ async function searchUHR() {
 
 function renderUHR(patient) {
   document.getElementById('uhrName').innerText = patient.name;
-  document.getElementById('uhrMeta').innerText = `Age: ${patient.age}${patient.gender ? patient.gender[0] : ''} | Aadhaar: ${patient.aadhaarId} | ABHA: ${patient.abhaId} | Blood Group: ${patient.bloodGroup || 'B+'}`;
+  document.getElementById('uhrMeta').innerText = `Age: ${patient.age ?? 'N/A'}${patient.gender ? patient.gender[0] : ''} | Aadhaar: ${maskAadhaar(patient.aadhaarId)} | ABHA: ${patient.abhaId || 'N/A'} | Blood Group: ${patient.bloodGroup || 'Not recorded'}`;
 
   const container = document.getElementById('uhrTimelineContainer');
   if (!patient.records || patient.records.length === 0) {
@@ -63,35 +91,38 @@ function renderUHR(patient) {
     return;
   }
 
-  container.innerHTML = patient.records.map(rec => `
+  const records = patient.records.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  container.innerHTML = records.map(rec => `
     <div style="background: white; border: 1px solid var(--border); padding: 1.2rem; border-radius: 10px; margin-bottom: 1.2rem; position: relative;">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.6rem;">
         <div>
-          <h4 style="color: var(--primary-dark); font-size: 1.1rem;">🏥 ${rec.hospital}</h4>
+          <h4 style="color: var(--primary-dark); font-size: 1.1rem;">🏥 ${escapeHtml(rec.hospital)}${rec.visitToken ? ` <span style="font-size: 0.8rem; color: var(--text-muted);">(${escapeHtml(rec.visitToken)})</span>` : ''}</h4>
           <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
-            Doctor: ${rec.doctor} | Dept: ${rec.department} | Date: ${rec.date}
+            Doctor: ${escapeHtml(rec.doctor)} | Dept: ${escapeHtml(rec.department)} | Date: ${escapeHtml(rec.date)}
           </div>
         </div>
-        <span class="badge badge-blue">${rec.prakriti ? 'AYUSH Encounter' : 'Allopathic Encounter'}</span>
+        <span class="badge badge-blue">${(rec.mode ? rec.mode === 'AYUSH' : Boolean(rec.prakriti)) ? 'AYUSH Encounter' : 'Allopathic Encounter'}</span>
       </div>
 
       <div style="background: #f8fafc; padding: 0.8rem; border-radius: 8px; font-size: 0.9rem; margin-bottom: 0.8rem;">
-        <strong>Chief Complaint:</strong> ${rec.chiefComplaint}
-        ${rec.prakriti ? `<div style="color: var(--ayush-green); margin-top: 0.3rem;">• Prakriti: <strong>${rec.prakriti}</strong> | Agni: <strong>${rec.agni || 'Manda'}</strong></div>` : ''}
+        <strong>Chief Complaint:</strong> ${escapeHtml(rec.chiefComplaint || 'N/A')}
+        ${rec.prakriti ? `<div style="color: var(--ayush-green); margin-top: 0.3rem;">• Prakriti: <strong>${escapeHtml(rec.prakriti)}</strong> | Agni: <strong>${escapeHtml(rec.agni || 'N/A')}</strong></div>` : ''}
+        ${rec.diagnoses && rec.diagnoses.length ? `<div style="margin-top: 0.3rem;">• Diagnoses: <strong>${escapeHtml(rec.diagnoses.join(', '))}</strong></div>` : ''}
+        ${rec.summary ? `<div style="margin-top: 0.5rem; color: var(--text-muted);"><strong>Doctor's summary:</strong> ${escapeHtml(rec.summary)}</div>` : ''}
       </div>
 
       <div class="grid-2" style="font-size: 0.85rem;">
         <div style="background: white; border: 1px solid var(--border); padding: 0.8rem; border-radius: 8px;">
           <strong style="color: var(--text-main);">Prescribed Medications:</strong>
           <ul style="margin-left: 1.2rem; margin-top: 0.3rem;">
-            ${rec.prescriptions && rec.prescriptions.length ? rec.prescriptions.map(p => `<li>${p.medication} (${p.dosage}) — ${p.frequency}</li>`).join('') : '<li>None on record</li>'}
+            ${rec.prescriptions && rec.prescriptions.length ? rec.prescriptions.map(p => `<li>${escapeHtml(p.medication)}${p.dosage ? ` (${escapeHtml(p.dosage)})` : ''}${p.frequency ? ` — ${escapeHtml(p.frequency)}` : ''}</li>`).join('') : '<li>None on record</li>'}
           </ul>
         </div>
 
         <div style="background: white; border: 1px solid var(--border); padding: 0.8rem; border-radius: 8px;">
           <strong style="color: var(--text-main);">Laboratory Results:</strong>
           <ul style="margin-left: 1.2rem; margin-top: 0.3rem;">
-            ${rec.labs && rec.labs.length ? rec.labs.map(l => `<li style="${l.status === 'HIGH' ? 'color: var(--danger); font-weight: 700;' : ''}">${l.testName}: ${l.result} ${l.status ? `(${l.status})` : ''}</li>`).join('') : '<li>No lab reports linked</li>'}
+            ${rec.labs && rec.labs.length ? rec.labs.map(l => `<li style="${['HIGH', 'LOW', 'CRITICAL'].includes(l.status) ? 'color: var(--danger); font-weight: 700;' : ''}">${escapeHtml(l.testName)}: ${escapeHtml(l.result ?? l.value)} ${l.status ? `(${escapeHtml(l.status)})` : ''}</li>`).join('') : '<li>No lab reports linked</li>'}
           </ul>
         </div>
       </div>
@@ -123,27 +154,30 @@ function renderLabOrders(orders) {
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem;">
         <div>
           <h4 style="font-size: 1.1rem; color: var(--primary-dark);">
-            Order #${ord.orderId} — Token ${ord.tokenNumber}
+            Order #${escapeHtml(ord.orderId)} — Token ${escapeHtml(ord.tokenNumber)}
           </h4>
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
-            Patient: <strong>${ord.patientName}</strong> (Aadhaar: ${ord.aadhaarId}) | Doctor: ${ord.doctorName}
+            Patient: <strong>${escapeHtml(ord.patientName)}</strong> (Aadhaar: ${maskAadhaar(ord.aadhaarId)}) | Doctor: ${escapeHtml(ord.doctorName)}
           </p>
         </div>
-        <span class="badge ${ord.status === 'COMPLETED' ? 'badge-green' : 'badge-yellow'}">${ord.status}</span>
+        <span class="badge ${ord.status === 'COMPLETED' ? 'badge-green' : 'badge-yellow'}">${escapeHtml(ord.status)}</span>
       </div>
 
       <div style="background: #f8fafc; padding: 0.8rem; border-radius: 8px; font-size: 0.9rem; margin-bottom: 1rem;">
-        <strong>Requested Tests:</strong> ${ord.testsRequested ? ord.testsRequested.join(', ') : 'None'}
+        <strong>Requested Tests:</strong> ${escapeHtml(ord.testsRequested ? ord.testsRequested.join(', ') : 'None')}
       </div>
 
       ${ord.status === 'PENDING' ? `
         <div style="display: flex; gap: 10px; align-items: center;">
-          <input type="text" id="labResultInput_${ord.orderId}" class="form-control" value="HbA1c = 8.5% (HIGH), Cholesterol = 240 mg/dL (HIGH)" style="font-size: 0.85rem;">
-          <button class="btn btn-primary" style="white-space: nowrap; font-size: 0.85rem;" onclick="submitLabResult('${ord.orderId}')">
+          <input type="text" id="labResultInput_${escapeHtml(ord.orderId)}" class="form-control" placeholder="e.g. HbA1c = 8.5% (HIGH); Lipid Profile = 240 mg/dL (HIGH)" style="font-size: 0.85rem;">
+          <button class="btn btn-primary" style="white-space: nowrap; font-size: 0.85rem;" data-id="${escapeHtml(ord.orderId)}" onclick="submitLabResult(this.dataset.id)">
             📤 Upload Lab Results & Sync UHR
           </button>
         </div>
       ` : `
+        <ul style="margin: 0 0 0.6rem 1.2rem; font-size: 0.9rem;">
+          ${(ord.results || []).map(r => `<li>${escapeHtml(r.testName)}: ${escapeHtml(r.result ?? r.value)} (${escapeHtml(r.status)})</li>`).join('')}
+        </ul>
         <div style="color: var(--success); font-weight: 600; font-size: 0.9rem;">
           ✅ Results Uploaded & Synced to Aadhaar UHR Ledger.
         </div>
@@ -162,8 +196,13 @@ async function submitLabResult(orderId) {
   const results = resultText.split(/[,;]/).map(part => part.trim()).filter(Boolean).map(part => {
     const match = part.match(/^(.+?)\s*[=:]\s*(.+?)(?:\s*\(([^)]+)\))?$/);
     if (!match) return null;
-    return { testName: match[1].trim(), value: match[2].trim(), status: (match[3] || 'NORMAL').toUpperCase() };
+    return { testName: match[1].trim(), result: match[2].trim(), status: (match[3] || 'NORMAL').toUpperCase() };
   }).filter(Boolean);
+
+  if (!results.length) {
+    alert('Could not read the results. Use the format: Test = value (STATUS), separated by commas or semicolons.');
+    return;
+  }
 
   try {
     const res = await fetch('/api/lab/submit-result', {
@@ -173,9 +212,12 @@ async function submitLabResult(orderId) {
     });
     const data = await res.json();
     if (data.success) {
-      alert("✅ Diagnostic test results uploaded and synced to patient Aadhaar UHR!");
+      alert("✅ Lab results uploaded and added to the patient's health record!");
+      document.getElementById('aadhaarSearchInput').value = data.order.aadhaarId;
       loadLabOrders();
       searchUHR();
+    } else {
+      alert('Upload failed: ' + (data.error || 'Unknown error'));
     }
   } catch (err) {
     alert("Unable to upload lab results. Please try again.");
@@ -206,24 +248,24 @@ function renderPharmacyPrescriptions(rxs) {
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem;">
         <div>
           <h4 style="font-size: 1.1rem; color: var(--ayush-green);">
-            Rx #${rx.rxId} — Token ${rx.tokenNumber}
+            Rx #${escapeHtml(rx.rxId)} — Token ${escapeHtml(rx.tokenNumber)}
           </h4>
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
-            Patient: <strong>${rx.patientName}</strong> | Doctor: ${rx.doctorName}
+            Patient: <strong>${escapeHtml(rx.patientName)}</strong> | Doctor: ${escapeHtml(rx.doctorName)}
           </p>
         </div>
-        <span class="badge ${rx.status === 'DISPENSED' ? 'badge-green' : 'badge-yellow'}">${rx.status}</span>
+        <span class="badge ${rx.status === 'DISPENSED' ? 'badge-green' : 'badge-yellow'}">${escapeHtml(rx.status)}</span>
       </div>
 
       <div style="background: #f0fdf4; padding: 0.8rem; border-radius: 8px; font-size: 0.9rem; border: 1px solid #bbf7d0; margin-bottom: 1rem;">
         <strong style="color: var(--ayush-green);">Prescribed Medicines:</strong>
         <ul style="margin-left: 1.2rem; margin-top: 0.4rem;">
-          ${rx.medicines ? rx.medicines.map(m => `<li>${m.name} ${m.dosage ? `(${m.dosage})` : ''} ${m.instructions ? `— ${m.instructions}` : ''}</li>`).join('') : '<li>None</li>'}
+          ${rx.medicines ? rx.medicines.map(m => `<li>${escapeHtml(m.name)} ${m.dosage ? `(${escapeHtml(m.dosage)})` : ''} ${m.instructions ? `— ${escapeHtml(m.instructions)}` : ''}</li>`).join('') : '<li>None</li>'}
         </ul>
       </div>
 
       ${rx.status !== 'DISPENSED' ? `
-        <button class="btn btn-ayush" style="width: 100%; font-size: 0.85rem;" onclick="markDispensed('${rx.rxId}')">
+        <button class="btn btn-ayush" style="width: 100%; font-size: 0.85rem;" data-id="${escapeHtml(rx.rxId)}" onclick="markDispensed(this.dataset.id)">
           ✅ Confirm Stock Availability & Mark Dispensed
         </button>
       ` : `
@@ -246,6 +288,8 @@ async function markDispensed(rxId) {
     if (data.success) {
       alert("✅ Prescription marked as DISPENSED!");
       loadPharmacyPrescriptions();
+    } else {
+      alert('Could not update: ' + (data.error || 'Unknown error'));
     }
   } catch (err) {
     alert("Unable to mark the prescription as dispensed. Please try again.");

@@ -1,13 +1,14 @@
 {
   "name": "medikiosk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MediKiosk — AI Patient Case-Taking & Interconnected Health System (Problem 26047)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "reset-data": "node -e \"require('fs').rmSync('data',{recursive:true,force:true});console.log('Demo data reset')\""
   },
-  "dependencies": {
-    "express": "^4.19.2",
-    "cors": "^2.8.5"
-  }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
 }

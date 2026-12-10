@@ -366,3 +366,10 @@ body {
   border-left: 5px solid var(--danger);
   background: #fff5f5;
 }
+
+/* Print only the token slip on the kiosk's final screen */
+@media print {
+  .navbar, .btn, button, select, [id^="stepIndicator"], #redFlagModal { display: none !important; }
+  body { background: white !important; }
+  .card { box-shadow: none !important; border: none !important; }
+}

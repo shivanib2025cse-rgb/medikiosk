@@ -140,10 +140,10 @@ Patient Ramesh Sharma (52M) presents with exertional chest heaviness and bilater
           <div class="form-group">
             <label class="form-label">Select Lab Tests for Diagnostic Network Dispatch:</label>
             <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem;">
-              <label><input type="checkbox" class="labCheck" value="ECG 12-Lead" checked> ECG 12-Lead (Cardiac Evaluation)</label>
-              <label><input type="checkbox" class="labCheck" value="Lipid Profile" checked> Lipid Profile (Cholesterol, Triglycerides)</label>
-              <label><input type="checkbox" class="labCheck" value="HbA1c" checked> HbA1c (Glycemic Index)</label>
-              <label><input type="checkbox" class="labCheck" value="Serum Uric Acid" checked> Serum Uric Acid (Arthralgia)</label>
+              <label><input type="checkbox" class="labCheck" value="ECG 12-Lead"> ECG 12-Lead (Cardiac Evaluation)</label>
+              <label><input type="checkbox" class="labCheck" value="Lipid Profile"> Lipid Profile (Cholesterol, Triglycerides)</label>
+              <label><input type="checkbox" class="labCheck" value="HbA1c"> HbA1c (Glycemic Index)</label>
+              <label><input type="checkbox" class="labCheck" value="Serum Uric Acid"> Serum Uric Acid (Arthralgia)</label>
             </div>
           </div>
           <button class="btn btn-primary" style="width: 100%; font-size: 0.85rem;" onclick="dispatchLabOrder()">
@@ -156,9 +156,7 @@ Patient Ramesh Sharma (52M) presents with exertional chest heaviness and bilater
           <h3 class="card-title">💊 Write E-Prescription & Route to Pharmacy</h3>
           <div class="form-group" style="margin-bottom: 0.8rem;">
             <label class="form-label">Prescribe Medicines (Ayurvedic / Allopathic)</label>
-            <textarea id="rxTextarea" class="form-control" rows="3" style="font-size: 0.85rem;">1. Punamava Mandoor 500mg BD after meal
-2. Yograj Guggulu 500mg BD with warm water
-3. Tab. Sorbitrate 5mg Sublingual SOS</textarea>
+            <textarea id="rxTextarea" class="form-control" rows="3" style="font-size: 0.85rem;" placeholder="One medicine per line, e.g.&#10;1. Yograj Guggulu 500mg BD with warm water&#10;2. Tab. Sorbitrate 5mg Sublingual SOS"></textarea>
           </div>
           <button class="btn btn-ayush" style="width: 100%; font-size: 0.85rem;" onclick="dispatchPrescription()">
             💊 Dispatch E-Prescription to Jan Aushadhi Pharmacy &rarr;
