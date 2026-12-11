@@ -19,7 +19,14 @@ function maskAadhaar(id) {
 }
 
 function priorityBadge(priority) {
-  return priority === 'EMERGENCY' ? 'badge-red' : (priority === 'URGENT' ? 'badge-yellow' : 'badge-green');
+  return priority === 'EMERGENCY' ? 'triage-emergency' : (priority === 'URGENT' ? 'triage-urgent' : 'triage-routine');
+}
+
+// "EMERGENCY" -> "Emergency", "AYUSH" stays as it is
+function label(value) {
+  const text = String(value ?? '');
+  if (text === 'AYUSH') return text;
+  return text.charAt(0) + text.slice(1).toLowerCase();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -71,14 +78,14 @@ function showEmergencyBanner(patient) {
   if (!banner) {
     banner = document.createElement('div');
     banner.id = 'emergencyBanner';
-    banner.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1000;' +
-      'background:#dc2626;color:white;padding:0.9rem 1.4rem;border-radius:10px;font-weight:700;' +
-      'box-shadow:0 8px 24px rgba(0,0,0,0.25);cursor:pointer;';
+    banner.className = 'emergency-banner';
+    banner.setAttribute('role', 'alert');
     banner.onclick = () => banner.remove();
     document.body.appendChild(banner);
   }
-  banner.textContent = `🚨 New EMERGENCY patient: ${patient.tokenNumber} — ${patient.name}. Click to dismiss.`;
-  document.title = '🚨 EMERGENCY — MediKiosk';
+  banner.innerHTML = `${icon('alert')}<span></span>`;
+  banner.querySelector('span').textContent = `New emergency patient: ${patient.tokenNumber}, ${patient.name}. Click to dismiss`;
+  document.title = 'Emergency patient waiting — MediKiosk';
   setTimeout(() => { document.title = ORIGINAL_TITLE; }, 15000);
 }
 
@@ -87,7 +94,7 @@ function renderQueue() {
   if (!container) return;
 
   if (!doctorState.queue.length) {
-    container.innerHTML = '<div style="color: var(--text-muted);">No patients waiting.</div>';
+    container.innerHTML = '<div class="empty">No patients waiting. New kiosk check-ins appear here.</div>';
     return;
   }
 
@@ -97,17 +104,15 @@ function renderQueue() {
 
     return `
       <div class="queue-item ${isEmergency ? 'emergency' : ''} ${activeClass}" data-id="${escapeHtml(p.id)}" onclick="selectPatient(this.dataset.id)">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
-          <strong style="font-size: 0.95rem;">${escapeHtml(p.tokenNumber)} — ${escapeHtml(p.name)}</strong>
-          <span class="badge ${priorityBadge(p.priority)}">${escapeHtml(p.priority)}</span>
+        <div class="q-row">
+          <span class="q-name">${escapeHtml(p.name)}</span>
+          <span class="triage ${priorityBadge(p.priority)}">${escapeHtml(label(p.priority))}</span>
         </div>
-        <div style="font-size: 0.8rem; color: var(--text-muted);">
-          ${escapeHtml(p.age)}${p.gender ? escapeHtml(p.gender[0]) : ''} | ${escapeHtml(p.mode)} Mode | ${escapeHtml(p.timestamp)}
+        <div class="q-meta">
+          <span class="q-token">${escapeHtml(p.tokenNumber)}</span>, ${escapeHtml(p.age)}${p.gender ? escapeHtml(p.gender[0]) : ''}, ${escapeHtml(label(p.mode))}, ${escapeHtml(p.timestamp)}
         </div>
         ${p.redFlags && p.redFlags.length ? `
-          <div style="font-size: 0.75rem; color: var(--danger); font-weight: 700; margin-top: 0.3rem;">
-            🚨 ${escapeHtml(p.redFlags[0])}
-          </div>
+          <div class="q-flag">${icon('alert')}<span>${escapeHtml(p.redFlags[0])}</span></div>
         ` : ''}
       </div>
     `;
@@ -123,7 +128,7 @@ function clearPatientPanel() {
   document.getElementById('summaryTextarea').value = '';
   document.getElementById('ayushDetailsBox').innerHTML = '';
   document.getElementById('allopathicDetailsBox').innerHTML = '';
-  document.getElementById('scannedDocsContainer').innerHTML = '<div style="color: var(--text-muted);">No documents.</div>';
+  document.getElementById('scannedDocsContainer').innerHTML = '<div class="empty">No documents</div>';
   document.getElementById('rxTextarea').value = '';
 }
 
@@ -138,12 +143,12 @@ function selectPatient(patientId) {
   // Header
   document.getElementById('patientNameHeader').textContent = patient.name;
   const tokenBadge = document.getElementById('patientTokenBadge');
-  tokenBadge.textContent = `Token: ${patient.tokenNumber} (${patient.priority})`;
-  tokenBadge.className = `badge ${priorityBadge(patient.priority)}`;
-  document.getElementById('patientModeBadge').textContent = `${patient.mode} Mode`;
+  tokenBadge.textContent = `${patient.tokenNumber}, ${label(patient.priority).toLowerCase()}`;
+  tokenBadge.className = `triage ${priorityBadge(patient.priority)}`;
+  document.getElementById('patientModeBadge').textContent = `${label(patient.mode)} intake`;
   document.getElementById('patientMetaHeader').textContent =
-    `Age: ${patient.age}${patient.gender ? patient.gender[0] : ''} | ABHA: ${patient.abhaId} | ` +
-    `Aadhaar: ${maskAadhaar(patient.aadhaarId)} | Phone: ${patient.phone || 'Not given'}`;
+    `Age ${patient.age}${patient.gender ? patient.gender[0] : ''}, ABHA ${patient.abhaId}, ` +
+    `Aadhaar ${maskAadhaar(patient.aadhaarId)}, phone ${patient.phone || 'not given'}`;
 
   // Summary
   document.getElementById('summaryTextarea').value = patient.summary || '';
@@ -153,40 +158,40 @@ function selectPatient(patientId) {
   if (patient.mode === 'AYUSH' && intake.ayushData) {
     const a = intake.ayushData;
     ayushBox.innerHTML = `
-      <div>• <strong>Prakriti:</strong> ${escapeHtml(a.prakriti || 'N/A')}</div>
-      <div>• <strong>Vikriti:</strong> ${escapeHtml(a.vikriti || 'N/A')}</div>
-      <div>• <strong>Agni:</strong> ${escapeHtml(a.agni || 'N/A')}</div>
-      <div>• <strong>Koshtha:</strong> ${escapeHtml(a.koshtha || 'N/A')}</div>
-      <div>• <strong>Ahara-Vihara:</strong> ${escapeHtml(a.aharaVihara || 'N/A')}</div>
+      <div><strong>Prakriti</strong><span>${escapeHtml(a.prakriti || 'Not recorded')}</span></div>
+      <div><strong>Vikriti</strong><span>${escapeHtml(a.vikriti || 'Not recorded')}</span></div>
+      <div><strong>Agni</strong><span>${escapeHtml(a.agni || 'Not recorded')}</span></div>
+      <div><strong>Koshtha</strong><span>${escapeHtml(a.koshtha || 'Not recorded')}</span></div>
+      <div><strong>Ahara-Vihara</strong><span>${escapeHtml(a.aharaVihara || 'Not recorded')}</span></div>
     `;
   } else {
-    ayushBox.innerHTML = `<div><em>Allopathic Mode Selected — Standard History Active</em></div>`;
+    ayushBox.innerHTML = `<div><em>Allopathic intake, no Ayurvedic assessment taken</em></div>`;
   }
 
   // Clinical details
   const meds = Array.isArray(intake.medications) && intake.medications.length ? intake.medications.join(', ') : 'None reported';
   document.getElementById('allopathicDetailsBox').innerHTML = `
-    <div>• <strong>Chief Complaint:</strong> ${escapeHtml(intake.chiefComplaint || 'N/A')}</div>
-    ${intake.hpi ? `<div>• <strong>HPI:</strong> ${escapeHtml(intake.hpi)}</div>` : ''}
-    <div>• <strong>Past History:</strong> ${escapeHtml(intake.pastHistory || 'None reported')}</div>
-    <div>• <strong>Current Meds:</strong> ${escapeHtml(meds)}</div>
-    <div>• <strong>Allergies:</strong> ${intake.allergies ? escapeHtml(intake.allergies) : '<span style="color: var(--warning); font-weight: 700;">Not recorded — ask patient</span>'}</div>
-    ${patient.redFlags && patient.redFlags.length ? `<div>• <strong>Red Flags:</strong> <span style="color: var(--danger); font-weight: 700;">${escapeHtml(patient.redFlags.join('; '))}</span></div>` : ''}
+    <div><strong>Complaint</strong><span>${escapeHtml(intake.chiefComplaint || 'Not recorded')}</span></div>
+    ${intake.hpi ? `<div><strong>HPI</strong><span>${escapeHtml(intake.hpi)}</span></div>` : ''}
+    <div><strong>Past history</strong><span>${escapeHtml(intake.pastHistory || 'None reported')}</span></div>
+    <div><strong>Current meds</strong><span>${escapeHtml(meds)}</span></div>
+    <div><strong>Allergies</strong>${intake.allergies ? `<span>${escapeHtml(intake.allergies)}</span>` : '<span class="ask">Not recorded, ask the patient</span>'}</div>
+    ${patient.redFlags && patient.redFlags.length ? `<div><strong>Red flags</strong><span class="flag">${escapeHtml(patient.redFlags.join('; '))}</span></div>` : ''}
   `;
 
   // Scanned documents
   const docsContainer = document.getElementById('scannedDocsContainer');
   if (intake.scannedDocs && intake.scannedDocs.length) {
     docsContainer.innerHTML = intake.scannedDocs.map(doc => `
-      <div style="background: #f8fafc; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 0.6rem;">
-        <strong>📄 ${escapeHtml(doc.fileName)}</strong>
-        ${doc.simulated ? '<span class="badge badge-yellow" style="margin-left: 6px; font-size: 0.65rem;">Demo OCR — verify</span>' : ''}
-        ${doc.extractedMeds && doc.extractedMeds.length ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">Meds: ${escapeHtml(doc.extractedMeds.join(', '))}</div>` : ''}
-        ${doc.outOfBounds && doc.outOfBounds.length ? `<div style="font-size: 0.75rem; color: var(--danger); font-weight: 600; margin-top: 0.2rem;">⚠️ ${escapeHtml(doc.outOfBounds.join(', '))}</div>` : ''}
+      <div class="doc-item ${doc.outOfBounds && doc.outOfBounds.length ? 'flagged' : ''}">
+        <div class="doc-name">${icon('file')}<span>${escapeHtml(doc.fileName)}</span></div>
+        ${doc.simulated ? '<div class="doc-line">Demo OCR, verify against the original</div>' : ''}
+        ${doc.extractedMeds && doc.extractedMeds.length ? `<div class="doc-line">Meds: ${escapeHtml(doc.extractedMeds.join(', '))}</div>` : ''}
+        ${doc.outOfBounds && doc.outOfBounds.length ? `<div class="doc-line flag">${escapeHtml(doc.outOfBounds.join(', '))}</div>` : ''}
       </div>
     `).join('');
   } else {
-    docsContainer.innerHTML = `<div style="color: var(--text-muted);">No uploaded documents for this visit.</div>`;
+    docsContainer.innerHTML = `<div class="empty">No documents uploaded for this visit</div>`;
   }
 
   // Fresh order forms for each patient
@@ -209,7 +214,7 @@ async function saveSummary() {
   if (!doctorState.activePatient) return;
   const newSummary = document.getElementById('summaryTextarea').value.trim();
   if (!newSummary) {
-    alert('The summary is empty.');
+    notify('The summary is empty. Write or keep a summary before saving', 'error');
     return;
   }
   if (!confirm(`Save the summary and mark ${doctorState.activePatient.tokenNumber} as consultation completed?`)) return;
@@ -220,11 +225,11 @@ async function saveSummary() {
       summary: newSummary,
       status: 'COMPLETED'
     });
-    alert("✅ Summary saved to the patient's health record. Moving to the next patient.");
+    notify("Summary saved to the patient's health record. Showing the next patient", 'success');
     doctorState.activePatient = null;
     loadDoctorQueue();
   } catch (err) {
-    alert('Unable to save summary: ' + err.message);
+    notify('Unable to save summary: ' + err.message, 'error');
   }
 }
 
@@ -233,7 +238,7 @@ async function dispatchLabOrder() {
   const selectedTests = Array.from(document.querySelectorAll('.labCheck:checked')).map(cb => cb.value);
 
   if (selectedTests.length === 0) {
-    alert('Please select at least one diagnostic test to dispatch.');
+    notify('Select at least one test to order', 'error');
     return;
   }
 
@@ -243,9 +248,9 @@ async function dispatchLabOrder() {
       testsRequested: selectedTests
     });
     document.querySelectorAll('.labCheck').forEach(cb => { cb.checked = false; });
-    alert(`🔬 Lab Order ${data.order.orderId} dispatched for ${data.order.patientName}.`);
+    notify(`Lab order ${data.order.orderId} sent for ${data.order.patientName}`, 'success');
   } catch (err) {
-    alert('Unable to dispatch the lab order: ' + err.message);
+    notify('Unable to dispatch the lab order: ' + err.message, 'error');
   }
 }
 
@@ -263,7 +268,7 @@ async function dispatchPrescription() {
     .split('\n').map(l => l.trim()).filter(Boolean).map(parsePrescriptionLine).filter(m => m.name);
 
   if (!medicines.length) {
-    alert('Write at least one medicine (one per line).');
+    notify('Write at least one medicine, one per line', 'error');
     return;
   }
 
@@ -274,9 +279,9 @@ async function dispatchPrescription() {
       pharmacyTarget: 'AIIA Central Hospital Pharmacy & Jan Aushadhi Kendra'
     });
     document.getElementById('rxTextarea').value = '';
-    alert(`💊 E-Prescription ${data.prescription.rxId} sent to the pharmacy.`);
+    notify(`E-prescription ${data.prescription.rxId} sent to the pharmacy`, 'success');
   } catch (err) {
-    alert('Unable to dispatch the e-prescription: ' + err.message);
+    notify('Unable to dispatch the e-prescription: ' + err.message, 'error');
   }
 }
 

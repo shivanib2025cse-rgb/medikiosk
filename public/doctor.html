@@ -3,171 +3,143 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MediKiosk — Doctor's Interactive Clinical Workstation</title>
+  <title>MediKiosk — Doctor workstation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body style="background: #f8fafc;">
+<body>
 
   <header class="navbar">
     <a href="index.html" class="brand">
-      <div class="brand-logo">MK</div>
+      <div class="brand-logo"><i data-icon="leaf"></i></div>
       <div class="brand-text">
-        <h1>Doctor Workstation</h1>
-        <p>AIIA New Delhi — Dr. A. K. Shastri (Kaya Chikitsa OPD)</p>
+        <h1>Doctor workstation</h1>
+        <p>AIIA New Delhi, Dr. A. K. Shastri, Kaya Chikitsa OPD</p>
       </div>
     </a>
-    <div style="display: flex; gap: 1rem; align-items: center;">
-      <span class="badge badge-green">OPD ACTIVE (Session #14)</span>
-      <a href="network.html" class="btn btn-outline" style="font-size: 0.85rem;">🌐 View Connected Network</a>
+    <div class="nav-meta">
+      <span class="live-dot">OPD open, session 14</span>
+      <a href="network.html" class="nav-btn"><i data-icon="network"></i><span class="label">Network hub</span></a>
     </div>
   </header>
 
-  <main class="container" style="max-width: 1450px;">
-    <div class="grid-3" style="grid-template-columns: 320px 1fr 360px; gap: 1.2rem;">
+  <main class="container">
+    <div class="workstation">
 
-      <!-- Left Column: OPD Priority Queue -->
-      <div>
-        <div class="card" style="padding: 1rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <h3 class="card-title" style="margin: 0; font-size: 1rem;">📋 OPD Queue</h3>
-            <button class="btn btn-outline" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" onclick="loadDoctorQueue()">🔄 Refresh</button>
-          </div>
-
-          <div id="queueList">
-            <!-- Queue items loaded dynamically -->
-          </div>
+      <!-- OPD queue -->
+      <aside class="card queue-card">
+        <div class="card-head">
+          <h3 class="card-title"><i data-icon="clipboard"></i>OPD queue</h3>
+          <button class="btn btn-quiet btn-sm" onclick="loadDoctorQueue()"><i data-icon="refresh"></i>Refresh</button>
         </div>
-      </div>
+        <div id="queueList"></div>
+      </aside>
 
-      <!-- Center Column: Patient Clinical Summary & Notes -->
-      <div style="display: flex; flex-direction: column; gap: 1.2rem;">
+      <!-- Patient -->
+      <div class="stack">
 
-        <!-- Active Patient Header Banner -->
-        <div class="card" style="background: white; border-left: 5px solid var(--primary);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <section class="card">
+          <div class="patient-head">
             <div>
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <h2 id="patientNameHeader" style="font-size: 1.4rem; font-weight: 800;">Ramesh Sharma</h2>
-                <span id="patientTokenBadge" class="badge badge-red">Token: OPD-042 (URGENT)</span>
-                <span id="patientModeBadge" class="badge badge-green">AYUSH Mode</span>
+              <h2 id="patientNameHeader">Ramesh Sharma</h2>
+              <div class="tags">
+                <span id="patientTokenBadge" class="triage triage-urgent">OPD-042, urgent</span>
+                <span id="patientModeBadge" class="badge">AYUSH intake</span>
               </div>
-              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;" id="patientMetaHeader">
-                Age: 52M | ABHA: 91-8765-4321-0987 | Aadhaar: 9876-5432-1098 | Phone: +91 98765 43210
-              </p>
+              <p id="patientMetaHeader">Age 52M, ABHA 91-8765-4321-0987, Aadhaar XXXX-XXXX-1098, phone +91 98765 43210</p>
             </div>
-            <button class="btn btn-outline" style="font-size: 0.8rem;" onclick="viewFullUHR()">🌐 View Aadhaar Cross-Hospital UHR</button>
+            <button class="btn btn-outline btn-sm" onclick="viewFullUHR()"><i data-icon="hospital"></i>Records from other hospitals</button>
           </div>
-        </div>
+        </section>
 
-        <!-- AI Generated Clinical Summary (Editable & Confirmable) -->
-        <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
-            <h3 class="card-title" style="margin: 0; color: var(--primary-dark);">
-              ✨ AI-Synthesized Physician Summary (Editable)
-            </h3>
-            <span class="badge badge-blue">Ready for Physician Review</span>
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title"><i data-icon="file"></i>Case summary</h3>
+              <p class="card-sub">Drafted from the kiosk interview and scanned documents. Edit before saving.</p>
+            </div>
+            <span class="badge badge-blue">Ready for review</span>
           </div>
 
-          <div class="form-group" style="margin-bottom: 1rem;">
-            <textarea id="summaryTextarea" class="form-control" rows="5" style="font-family: inherit; font-size: 0.95rem; line-height: 1.6;">
+          <textarea id="summaryTextarea" class="form-control" rows="6" aria-label="Case summary">
 Patient Ramesh Sharma (52M) presents with exertional chest heaviness and bilateral knee arthralgia for 2 weeks. AYUSH evaluation reveals Vata-Pitta Prakriti with Vata-Kapha Vikriti and Agni Mandya (Sluggish digestion). Koshtha is Krura (Constipated). Past history of Hypertension (2 yrs) and Hyperacidity. Scanned document review confirms prior dyslipidemia (Cholesterol 235 mg/dL) and pre-diabetes (HbA1c 6.8%). Mild red flag noted for exertional chest tightness.
-            </textarea>
-          </div>
+          </textarea>
 
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div style="font-size: 0.8rem; color: var(--text-muted);">
-              ✍️ Doctor retains full control to amend text before saving to HIS / ABHA record.
-            </div>
-            <div style="display: flex; gap: 10px;">
-              <button class="btn btn-ayush" onclick="saveSummary()">✅ Confirm & Save Summary</button>
-            </div>
+          <div class="summary-foot">
+            <span class="hint"><i data-icon="pen"></i>Saved to the hospital record and the patient's ABHA only when you confirm</span>
+            <button class="btn btn-primary" onclick="saveSummary()"><i data-icon="check"></i>Save and complete visit</button>
           </div>
-        </div>
+        </section>
 
-        <!-- Structured History & AYUSH Dashavidha Pariksha Details -->
-        <div class="card">
-          <h3 class="card-title">🌿 Structured Clinical & AYUSH Details</h3>
-          
-          <div class="grid-2" style="margin-bottom: 1rem;">
-            <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px solid var(--border);">
-              <strong style="font-size: 0.85rem; color: var(--ayush-green);">AYUSH Dashavidha Pariksha:</strong>
-              <div style="font-size: 0.85rem; margin-top: 0.4rem; line-height: 1.6;" id="ayushDetailsBox">
-                <div>• <strong>Prakriti:</strong> Vata-Pitta</div>
-                <div>• <strong>Vikriti:</strong> Vata-Kapa Imbalance with Agni-Mandya</div>
-                <div>• <strong>Agni:</strong> Manda (Low digestion)</div>
-                <div>• <strong>Koshtha:</strong> Krura (Constipated)</div>
-                <div>• <strong>Ahara-Vihara:</strong> Spicy food, irregular sleep</div>
+        <section class="card">
+          <h3 class="card-title"><i data-icon="leaf"></i>Clinical and AYUSH details</h3>
+          <div class="grid-2">
+            <div>
+              <p class="panel-title">AYUSH Dashavidha Pariksha</p>
+              <div class="detail-list" id="ayushDetailsBox">
+                <div><strong>Prakriti</strong><span>Vata-Pitta</span></div>
+                <div><strong>Vikriti</strong><span>Vata-Kapha imbalance with Agni-Mandya</span></div>
+                <div><strong>Agni</strong><span>Manda (low digestion)</span></div>
+                <div><strong>Koshtha</strong><span>Krura (constipated)</span></div>
+                <div><strong>Ahara-Vihara</strong><span>Spicy food, irregular sleep</span></div>
               </div>
             </div>
-
-            <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px solid var(--border);">
-              <strong style="font-size: 0.85rem; color: var(--primary-dark);">Allopathic HPI & Allergies:</strong>
-              <div style="font-size: 0.85rem; margin-top: 0.4rem; line-height: 1.6;" id="allopathicDetailsBox">
-                <div>• <strong>Past Meds:</strong> Tab. Amlodipine 5mg OD, Sanjivani Vati</div>
-                <div>• <strong>Allergies:</strong> Penicillin (Skin Rash)</div>
-                <div>• <strong>Red Flags:</strong> <span style="color: var(--danger); font-weight: 700;">Substernal tightness on exertion</span></div>
+            <div>
+              <p class="panel-title">Allopathic history and allergies</p>
+              <div class="detail-list" id="allopathicDetailsBox">
+                <div><strong>Past meds</strong><span>Tab. Amlodipine 5mg OD, Sanjivani Vati</span></div>
+                <div><strong>Allergies</strong><span>Penicillin (skin rash)</span></div>
+                <div><strong>Red flags</strong><span class="flag">Substernal tightness on exertion</span></div>
               </div>
             </div>
           </div>
-
-        </div>
-
+        </section>
       </div>
 
-      <!-- Right Column: Clinical Action Suite (Lab Orders & E-Prescriptions) -->
-      <div style="display: flex; flex-direction: column; gap: 1.2rem;">
+      <!-- Orders -->
+      <div class="stack">
 
-        <!-- Scanned Document & OCR Highlights -->
-        <div class="card">
-          <h3 class="card-title">📄 OCR Scanned Documents</h3>
-          <div id="scannedDocsContainer" style="font-size: 0.85rem;">
-            <div style="background: var(--warning-light); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--warning); margin-bottom: 0.6rem;">
-              <strong>Prescription_AIIA_Nov2025.jpg</strong>
-              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">Meds: Sanjivani Vati 250mg, Yograj Guggulu</div>
+        <section class="card">
+          <h3 class="card-title"><i data-icon="file"></i>Scanned documents</h3>
+          <div id="scannedDocsContainer">
+            <div class="doc-item">
+              <div class="doc-name"><i data-icon="file"></i>Prescription_AIIA_Nov2025.jpg</div>
+              <div class="doc-line">Meds: Sanjivani Vati 250mg, Yograj Guggulu</div>
             </div>
-            <div style="background: var(--danger-light); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--danger);">
-              <strong style="color: var(--danger);">LabReport_AIIMS_Aug2025.pdf</strong>
-              <div style="font-size: 0.75rem; color: var(--danger); font-weight: 600; margin-top: 0.2rem;">
-                ⚠️ Out of bounds: Cholesterol 235 mg/dL (HIGH), HbA1c 6.8%
-              </div>
+            <div class="doc-item flagged">
+              <div class="doc-name"><i data-icon="file"></i>LabReport_AIIMS_Aug2025.pdf</div>
+              <div class="doc-line flag">Cholesterol 235 mg/dL (high), HbA1c 6.8%</div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Integrated Diagnostic Order Suite -->
-        <div class="card">
-          <h3 class="card-title">🧪 Order Diagnostic / Lab Tests</h3>
+        <section class="card">
+          <h3 class="card-title"><i data-icon="flask"></i>Order lab tests</h3>
+          <div class="check-list" style="margin-bottom: 16px;">
+            <label class="check-row"><input type="checkbox" class="labCheck" value="ECG 12-Lead"><span>ECG 12-lead<small>Cardiac evaluation</small></span></label>
+            <label class="check-row"><input type="checkbox" class="labCheck" value="Lipid Profile"><span>Lipid profile<small>Cholesterol, triglycerides</small></span></label>
+            <label class="check-row"><input type="checkbox" class="labCheck" value="HbA1c"><span>HbA1c<small>Glycaemic control</small></span></label>
+            <label class="check-row"><input type="checkbox" class="labCheck" value="Serum Uric Acid"><span>Serum uric acid<small>Joint pain</small></span></label>
+          </div>
+          <button class="btn btn-outline btn-block" onclick="dispatchLabOrder()">Send order to lab</button>
+        </section>
+
+        <section class="card">
+          <h3 class="card-title"><i data-icon="pill"></i>E-prescription</h3>
           <div class="form-group">
-            <label class="form-label">Select Lab Tests for Diagnostic Network Dispatch:</label>
-            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem;">
-              <label><input type="checkbox" class="labCheck" value="ECG 12-Lead"> ECG 12-Lead (Cardiac Evaluation)</label>
-              <label><input type="checkbox" class="labCheck" value="Lipid Profile"> Lipid Profile (Cholesterol, Triglycerides)</label>
-              <label><input type="checkbox" class="labCheck" value="HbA1c"> HbA1c (Glycemic Index)</label>
-              <label><input type="checkbox" class="labCheck" value="Serum Uric Acid"> Serum Uric Acid (Arthralgia)</label>
-            </div>
+            <label class="form-label" for="rxTextarea">Medicines, Ayurvedic or allopathic</label>
+            <textarea id="rxTextarea" class="form-control" rows="4" placeholder="One medicine per line, e.g.&#10;Yograj Guggulu 500mg BD with warm water&#10;Tab. Sorbitrate 5mg sublingual SOS"></textarea>
           </div>
-          <button class="btn btn-primary" style="width: 100%; font-size: 0.85rem;" onclick="dispatchLabOrder()">
-            🔬 Dispatch Order to Diagnostic Lab Network &rarr;
-          </button>
-        </div>
-
-        <!-- Integrated E-Prescription Generator -->
-        <div class="card">
-          <h3 class="card-title">💊 Write E-Prescription & Route to Pharmacy</h3>
-          <div class="form-group" style="margin-bottom: 0.8rem;">
-            <label class="form-label">Prescribe Medicines (Ayurvedic / Allopathic)</label>
-            <textarea id="rxTextarea" class="form-control" rows="3" style="font-size: 0.85rem;" placeholder="One medicine per line, e.g.&#10;1. Yograj Guggulu 500mg BD with warm water&#10;2. Tab. Sorbitrate 5mg Sublingual SOS"></textarea>
-          </div>
-          <button class="btn btn-ayush" style="width: 100%; font-size: 0.85rem;" onclick="dispatchPrescription()">
-            💊 Dispatch E-Prescription to Jan Aushadhi Pharmacy &rarr;
-          </button>
-        </div>
+          <button class="btn btn-outline btn-block" onclick="dispatchPrescription()">Send to Jan Aushadhi pharmacy</button>
+        </section>
 
       </div>
-
     </div>
   </main>
 
+  <script src="ui.js"></script>
   <script src="doctorApp.js"></script>
 </body>
 </html>

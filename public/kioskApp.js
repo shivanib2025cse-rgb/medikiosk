@@ -31,12 +31,18 @@ document.addEventListener('DOMContentLoaded', () => {
   applyTranslations();
   selectMode(kioskState.mode);
   updateMicUi();
+  const caption = document.getElementById('stepsCaption');
+  const first = document.getElementById('stepIndicator1');
+  if (caption && first) caption.textContent = first.textContent;
 });
 
 // ---------- Language ----------
 function setLanguage(languageCode) {
   kioskState.language = I18N[languageCode] ? languageCode : 'en';
   applyTranslations();
+  const caption = document.getElementById('stepsCaption');
+  const current = document.getElementById(`stepIndicator${kioskState.step || 1}`);
+  if (caption && current) caption.textContent = current.textContent;
   if (kioskState.step === 3) renderQuestions();
   updateMicUi();
 
@@ -66,35 +72,35 @@ function goToStep(stepNumber) {
     const genderInput = document.getElementById('genderInput');
     const aadhaar = aadhaarInput.value.replace(/\D/g, '');
     if (!/^\d{12}$/.test(aadhaar)) {
-      alert(t('errAadhaar'));
+      notify(t('errAadhaar'), 'error');
       aadhaarInput.focus();
       return;
     }
     if (!nameInput.value.trim()) {
-      alert(t('errName'));
+      notify(t('errName'), 'error');
       nameInput.focus();
       return;
     }
     const age = Number(ageInput.value);
     if (ageInput.value === '' || !Number.isInteger(age) || age < 0 || age > 120) {
-      alert(t('errAge'));
+      notify(t('errAge'), 'error');
       ageInput.focus();
       return;
     }
     if (!genderInput.value) {
-      alert(t('errGender'));
+      notify(t('errGender'), 'error');
       genderInput.focus();
       return;
     }
   }
   if (stepNumber === 3 && !document.getElementById('consentCheckbox').checked) {
-    alert(t('errConsent'));
+    notify(t('errConsent'), 'error');
     return;
   }
   if (stepNumber === 4) {
     const complaint = document.getElementById('inputComplaint');
     if (complaint && !complaint.value.trim()) {
-      alert(t('errComplaint'));
+      notify(t('errComplaint'), 'error');
       complaint.focus();
       return;
     }
@@ -113,6 +119,10 @@ function goToStep(stepNumber) {
     }
   }
 
+  const caption = document.getElementById('stepsCaption');
+  const current = document.getElementById(`stepIndicator${stepNumber}`);
+  if (caption && current) caption.textContent = current.textContent;
+
   if (stepNumber === 3) renderQuestions();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -123,17 +133,11 @@ function selectMode(modeName) {
   const cardAyush = document.getElementById('modeAyush');
   if (!cardAllo || !cardAyush) return;
 
-  if (modeName === 'ALLOPATHIC') {
-    cardAllo.style.border = '2px solid var(--primary)';
-    cardAllo.style.background = 'var(--primary-light)';
-    cardAyush.style.border = '1px solid var(--border)';
-    cardAyush.style.background = 'white';
-  } else {
-    cardAyush.style.border = '2px solid var(--ayush-green)';
-    cardAyush.style.background = 'var(--ayush-light)';
-    cardAllo.style.border = '1px solid var(--border)';
-    cardAllo.style.background = 'white';
-  }
+  const allo = modeName === 'ALLOPATHIC';
+  cardAllo.classList.toggle('selected', allo);
+  cardAyush.classList.toggle('selected', !allo);
+  cardAllo.setAttribute('aria-checked', String(allo));
+  cardAyush.setAttribute('aria-checked', String(!allo));
 }
 
 // ---------- Consent read aloud ----------
@@ -148,14 +152,14 @@ function pickVoice(langCode) {
 function playAudioConsent() {
   const text = t('consent');
   if (!('speechSynthesis' in window)) {
-    alert(text);
+    notify(text, 'info');
     return;
   }
   const langCode = speechLangCodes[kioskState.language] || 'en-IN';
   const speak = () => {
     const voice = pickVoice(langCode);
     if (!voice && kioskState.language !== 'en') {
-      alert(`${t('noVoiceForLang')}\n\n"${text}"`);
+      notify(`${t('noVoiceForLang')} "${text}"`, 'info');
       return;
     }
     window.speechSynthesis.cancel();
@@ -270,14 +274,16 @@ function updateMicUi() {
   const btn = document.getElementById('micBtn');
   const wave = document.getElementById('voiceVisualizer');
   if (!btn || !wave) return;
+  document.body.classList.toggle('recording', kioskState.isRecording);
+  btn.innerHTML = `${icon('mic')}<span></span>`;
   if (kioskState.isRecording) {
     btn.className = 'btn btn-danger';
-    btn.textContent = t('micStop');
+    btn.querySelector('span').textContent = t('micStop');
     wave.style.opacity = '1';
   } else {
     btn.className = 'btn btn-outline';
-    btn.textContent = t('micStart');
-    wave.style.opacity = '0.3';
+    btn.querySelector('span').textContent = t('micStart');
+    wave.style.opacity = '0.35';
     setVoiceStatus(t('micIdle'));
   }
 }
@@ -447,18 +453,18 @@ function valueOf(id) {
 async function submitKioskIntake() {
   const submitBtn = document.getElementById('submitIntakeBtn');
   if (!/^\d{12}$/.test(valueOf('aadhaarInput').replace(/\D/g, ''))) {
-    alert(t('errAadhaar'));
+    notify(t('errAadhaar'), 'error');
     goToStep(1);
     return;
   }
   if (!document.getElementById('consentCheckbox').checked) {
-    alert(t('errConsent'));
+    notify(t('errConsent'), 'error');
     goToStep(2);
     return;
   }
   const chiefComplaint = valueOf('inputComplaint');
   if (!chiefComplaint) {
-    alert(t('errComplaint'));
+    notify(t('errComplaint'), 'error');
     goToStep(3);
     return;
   }
@@ -516,11 +522,11 @@ async function submitKioskIntake() {
       }
       goToStep(5);
     } else {
-      alert(t('errSubmit') + (data.error || ''));
+      notify(t('errSubmit') + (data.error || ''), 'error');
     }
   } catch (err) {
     console.error('Submission failed:', err);
-    alert(t('errNetwork'));
+    notify(t('errNetwork'), 'error');
   } finally {
     if (submitBtn) submitBtn.disabled = false;
   }

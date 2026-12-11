@@ -3,22 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MediKiosk — Patient Self-Service Intake Terminal</title>
+  <title>MediKiosk — Patient check-in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body style="background: #f1f5f9;">
+<body class="kiosk">
 
   <header class="navbar">
     <a href="index.html" class="brand">
-      <div class="brand-logo">MK</div>
+      <div class="brand-logo"><i data-icon="leaf"></i></div>
       <div class="brand-text">
-        <h1>MediKiosk Terminal</h1>
-        <p>AIIA New Delhi OPD Kiosk #04</p>
+        <h1>MediKiosk</h1>
+        <p>AIIA New Delhi, OPD kiosk 04</p>
       </div>
     </a>
-    <div style="display: flex; gap: 10px; align-items: center;">
-      <span style="font-size: 0.85rem; font-weight: 600;" data-i18n="langLabel">Select Language:</span>
-      <select id="langSelect" class="form-control" style="width: 140px; padding: 0.4rem;">
+    <div class="lang-picker">
+      <i data-icon="globe"></i>
+      <span data-i18n="langLabel">Select Language:</span>
+      <select id="langSelect" class="form-control" aria-label="Language">
         <option value="hi">हिंदी (Hindi)</option>
         <option value="en" selected>English</option>
         <option value="ta">தமிழ் (Tamil)</option>
@@ -27,39 +31,38 @@
     </div>
   </header>
 
-  <main class="container" style="max-width: 1000px;">
+  <main class="container container-narrow">
 
-    <!-- Kiosk Progress Bar -->
-    <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; background: white; padding: 1rem; border-radius: 12px; border: 1px solid var(--border);">
-      <div id="stepIndicator1" class="badge badge-blue" data-i18n="step1">1. Aadhaar / ABHA</div>
-      <div id="stepIndicator2" class="badge" data-i18n="step2">2. Mode & Consent</div>
-      <div id="stepIndicator3" class="badge" data-i18n="step3">3. Clinical Intake & Voice</div>
-      <div id="stepIndicator4" class="badge" data-i18n="step4">4. Document Scanner</div>
-      <div id="stepIndicator5" class="badge" data-i18n="step5">5. Finish</div>
-    </div>
+    <!-- Progress -->
+    <ol class="steps" aria-label="Check-in steps">
+      <li id="stepIndicator1" class="badge badge-blue" data-i18n="step1">1. Aadhaar / ABHA</li>
+      <li id="stepIndicator2" class="badge" data-i18n="step2">2. Mode & Consent</li>
+      <li id="stepIndicator3" class="badge" data-i18n="step3">3. Clinical Intake & Voice</li>
+      <li id="stepIndicator4" class="badge" data-i18n="step4">4. Document Scanner</li>
+      <li id="stepIndicator5" class="badge" data-i18n="step5">5. Finish</li>
+    </ol>
+    <p class="steps-caption" id="stepsCaption" aria-hidden="true"></p>
 
-    <!-- Step 1: Aadhaar Auth -->
-    <div id="step1Card" class="card">
-      <h3 class="card-title" data-i18n="s1Title">🔐 Patient Identification (Aadhaar / ABHA ID)</h3>
-      <p style="color: var(--text-muted); margin-bottom: 1.5rem;" data-i18n="s1Desc">
-        Enter your 12-digit Aadhaar number to retrieve your medical history across connected hospitals.
-      </p>
+    <!-- Step 1: Aadhaar -->
+    <section id="step1Card" class="card">
+      <h3 class="card-title" data-i18n="s1Title">Patient identification</h3>
+      <p class="lead" data-i18n="s1Desc">Enter your 12-digit Aadhaar number to retrieve your medical history across connected hospitals.</p>
 
       <div class="form-group">
-        <label class="form-label" data-i18n="aadhaarLabel">Aadhaar / ABHA ID Number</label>
+        <label class="form-label" for="aadhaarInput" data-i18n="aadhaarLabel">Aadhaar / ABHA ID Number</label>
         <input type="text" id="aadhaarInput" class="form-control" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Enter 12-digit Aadhaar number" data-i18n-ph="aadhaarPh">
       </div>
 
       <div class="grid-2">
         <div class="form-group">
-          <label class="form-label" data-i18n="nameLabel">Full Name</label>
+          <label class="form-label" for="nameInput" data-i18n="nameLabel">Full Name</label>
           <input type="text" id="nameInput" class="form-control" maxlength="100" placeholder="Patient full name" data-i18n-ph="namePh">
         </div>
         <div class="form-group">
-          <label class="form-label" data-i18n="ageGenderLabel">Age & Gender</label>
-          <div style="display: flex; gap: 10px;">
-            <input type="number" id="ageInput" class="form-control" min="0" max="120" placeholder="Age" data-i18n-ph="agePh">
-            <select id="genderInput" class="form-control">
+          <label class="form-label" for="ageInput" data-i18n="ageGenderLabel">Age & Gender</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="number" id="ageInput" class="form-control" min="0" max="120" placeholder="Age" data-i18n-ph="agePh" style="flex: 0 0 96px;">
+            <select id="genderInput" class="form-control" aria-label="Gender">
               <option value="" selected disabled data-i18n="genderPh">Gender</option>
               <option value="Male" data-i18n="male">Male</option>
               <option value="Female" data-i18n="female">Female</option>
@@ -70,149 +73,120 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label" data-i18n="phoneLabel">Mobile Number (optional)</label>
-        <input type="tel" id="phoneInput" class="form-control" maxlength="20" placeholder="+91 XXXXX XXXXX">
+        <label class="form-label" for="phoneInput" data-i18n="phoneLabel">Mobile Number (optional)</label>
+        <input type="tel" id="phoneInput" class="form-control" maxlength="20" placeholder="+91 98765 43210">
       </div>
 
-      <button class="btn btn-outline" onclick="fillDemoPatient()" style="width: 100%; margin-top: 0.5rem; font-size: 0.85rem;" data-i18n="demoBtn">
-        🧪 Fill demo patient (for presentations)
-      </button>
-      <button class="btn btn-primary" onclick="goToStep(2)" style="width: 100%; margin-top: 1rem; padding: 1rem;" data-i18n="s1Next">
-        Proceed to Consent & Intake Mode &rarr;
-      </button>
-    </div>
+      <div class="step-actions">
+        <button class="btn btn-quiet" onclick="fillDemoPatient()" data-i18n="demoBtn">Fill demo patient</button>
+        <button class="btn btn-primary" onclick="goToStep(2)" data-i18n="s1Next">Continue</button>
+      </div>
+    </section>
 
     <!-- Step 2: Mode & Consent -->
-    <div id="step2Card" class="card" style="display: none;">
-      <h3 class="card-title" data-i18n="s2Title">📜 Audio Consent & Department Intake Mode</h3>
+    <section id="step2Card" class="card" style="display: none;">
+      <h3 class="card-title" data-i18n="s2Title">Consent and intake type</h3>
 
-      <!-- Audio Consent Box -->
-      <div style="background: var(--primary-light); padding: 1.2rem; border-radius: 10px; border: 1px solid var(--primary); margin-bottom: 1.5rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between;">
+      <div class="consent-box">
+        <div class="consent-top">
           <div>
-            <strong data-i18n="consentHeading">🔊 DPDP Act 2023 Audio Consent Guidance</strong>
-            <p id="consentAudioText" data-i18n="consent" style="font-size: 0.9rem; color: var(--primary-dark); margin-top: 0.3rem;">
-              Your health information will be securely shared with doctors and the hospital network with your consent.
-            </p>
+            <strong><i data-icon="shield"></i><span data-i18n="consentHeading">DPDP Act 2023 consent</span></strong>
+            <p id="consentAudioText" data-i18n="consent">Your health information will be securely shared with doctors and the hospital network with your consent.</p>
           </div>
-          <button class="btn btn-outline" onclick="playAudioConsent()" data-i18n="listen">▶ Listen</button>
+          <button class="btn btn-outline" onclick="playAudioConsent()"><i data-icon="volume"></i><span data-i18n="listen">Listen</span></button>
         </div>
-        <label style="display: flex; align-items: center; gap: 10px; margin-top: 1rem; font-weight: 600; cursor: pointer;">
-          <input type="checkbox" id="consentCheckbox" style="width: 18px; height: 18px;">
+        <label class="consent-check">
+          <input type="checkbox" id="consentCheckbox">
           <span data-i18n="consentCheck">I give consent to record my clinical history as per the Digital Personal Data Protection Act 2023.</span>
         </label>
       </div>
 
-      <label class="form-label" style="font-size: 1.1rem; margin-bottom: 0.8rem;" data-i18n="modeLabel">Select Healthcare Intake Framework:</label>
-      <div class="grid-2" style="margin-bottom: 1.5rem;">
-        <div id="modeAllopathic" class="card" style="cursor: pointer; border: 2px solid var(--primary); background: var(--primary-light);" onclick="selectMode('ALLOPATHIC')">
-          <h4 data-i18n="alloTitle">🩺 Allopathic Standard Intake</h4>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;" data-i18n="alloDesc">
-            General Medicine, Cardiology, Neurology, Orthopedics (SOCRATES HPI framework).
-          </p>
-        </div>
-        <div id="modeAyush" class="card" style="cursor: pointer; border: 2px solid var(--border);" onclick="selectMode('AYUSH')">
-          <h4 data-i18n="ayushTitle">🌿 AYUSH Ayurvedic Intake</h4>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;" data-i18n="ayushDesc">
-            AIIA Kaya Chikitsa, Panchakarma (Dashavidha Pariksha, Prakriti & Agni assessment).
-          </p>
-        </div>
+      <p class="form-label" data-i18n="modeLabel">Select Healthcare Intake Framework:</p>
+      <div class="mode-grid" role="radiogroup">
+        <button type="button" id="modeAllopathic" class="mode-option selected" role="radio" aria-checked="true" onclick="selectMode('ALLOPATHIC')">
+          <span class="mode-check"><i data-icon="check"></i></span>
+          <span class="mode-head"><i data-icon="stethoscope"></i><strong class="mode-name" data-i18n="alloTitle">Allopathic intake</strong></span>
+          <span class="mode-desc" data-i18n="alloDesc">General Medicine, Cardiology, Neurology, Orthopedics (SOCRATES history).</span>
+        </button>
+        <button type="button" id="modeAyush" class="mode-option" role="radio" aria-checked="false" onclick="selectMode('AYUSH')">
+          <span class="mode-check"><i data-icon="check"></i></span>
+          <span class="mode-head"><i data-icon="leaf"></i><strong class="mode-name" data-i18n="ayushTitle">AYUSH Ayurvedic intake</strong></span>
+          <span class="mode-desc" data-i18n="ayushDesc">Kaya Chikitsa, Panchakarma (Dashavidha Pariksha, Prakriti & Agni assessment).</span>
+        </button>
       </div>
 
-      <div style="display: flex; gap: 1rem;">
-        <button class="btn btn-outline" onclick="goToStep(1)" data-i18n="back">Back</button>
-        <button class="btn btn-primary" onclick="goToStep(3)" style="flex: 1;" data-i18n="s2Next">Start Conversational Intake &rarr;</button>
+      <div class="step-actions">
+        <button class="btn btn-outline" onclick="goToStep(1)"><i data-icon="arrowLeft"></i><span data-i18n="back">Back</span></button>
+        <button class="btn btn-primary" onclick="goToStep(3)" data-i18n="s2Next">Start the interview</button>
       </div>
-    </div>
+    </section>
 
-    <!-- Step 3: Conversational Intake (Voice + Touch) -->
-    <div id="step3Card" class="card" style="display: none;">
-      <div class="kiosk-header">
+    <!-- Step 3: Interview (voice + touch) -->
+    <section id="step3Card" class="card" style="display: none;">
+      <div class="interview-head">
         <div>
-          <h3 style="margin: 0;" data-i18n="s3Title">AI Multilingual Clinical Interview</h3>
-          <p id="kioskSubheading" style="font-size: 0.85rem; opacity: 0.9; margin-top: 0.2rem;">Listening via Voice & Touch Assistant...</p>
+          <h3 data-i18n="s3Title">Clinical interview</h3>
+          <p id="kioskSubheading">Listening via voice and touch</p>
         </div>
-        <div class="voice-wave" id="voiceVisualizer">
+        <div class="voice-wave" id="voiceVisualizer" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </div>
       </div>
 
-      <!-- AI Prompt Box -->
-      <div style="background: #f8fafc; padding: 1.2rem; border-radius: 10px; border-left: 5px solid var(--primary); margin-bottom: 1.5rem;">
-        <div style="font-weight: 700; font-size: 1.1rem; color: var(--primary-dark);" id="aiQuestionTitle" data-i18n="q1">
-          Question 1: What is your primary health concern today?
-        </div>
-        <p id="aiQuestionSub" data-i18n="q1Sub" style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.3rem;">
-          Speak into the microphone OR tap any option below:
-        </p>
+      <div class="question-box">
+        <div class="q-title" id="aiQuestionTitle" data-i18n="q1">Question 1: What is your main health problem today?</div>
+        <p class="q-sub" id="aiQuestionSub" data-i18n="q1Sub">Speak into the microphone or type in the boxes below</p>
       </div>
 
-      <!-- Live Voice Recording Animation -->
-      <div style="display: flex; gap: 10px; align-items: center; background: white; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 1.5rem;">
-        <button id="micBtn" class="btn btn-outline" onclick="toggleVoiceRecording()">🎙️ Tap to speak</button>
-        <div id="voiceStatus" style="font-size: 0.9rem; color: var(--text-muted); flex: 1;">
-          Tap the mic to answer by voice, or type your answers below.
-        </div>
+      <div class="mic-row">
+        <button id="micBtn" class="btn btn-outline" onclick="toggleVoiceRecording()">Tap to speak</button>
+        <div id="voiceStatus">Tap the mic to answer by voice, or type your answers below.</div>
       </div>
 
-      <!-- Intake Form / Option Inputs -->
-      <div id="intakeQuestionsContainer">
-        <!-- Dynamic Questions Injected Here -->
-      </div>
+      <div id="intakeQuestionsContainer"></div>
 
-      <!-- Red Flag Simulation Buttons -->
-      <div style="margin-top: 1.5rem; background: var(--danger-light); padding: 1rem; border-radius: 8px; border: 1px solid var(--danger);">
-        <strong style="color: var(--danger); font-size: 0.85rem;" data-i18n="redFlagTitle">⚡ Emergency symptoms — tap if you have any:</strong>
-        <div style="display: flex; gap: 10px; margin-top: 0.5rem; flex-wrap: wrap;">
-          <button class="btn btn-outline" style="border-color: var(--danger); color: var(--danger); font-size: 0.8rem;" onclick="triggerRedFlag('rfChest')" data-i18n="rfChest">
-            🚨 Severe chest pain
-          </button>
-          <button class="btn btn-outline" style="border-color: var(--danger); color: var(--danger); font-size: 0.8rem;" onclick="triggerRedFlag('rfStroke')" data-i18n="rfStroke">
-            🚨 Face drooping / arm weakness
-          </button>
+      <div class="flag-panel">
+        <strong><i data-icon="alert"></i><span data-i18n="redFlagTitle">Emergency symptoms: tap if you have any</span></strong>
+        <div class="flag-buttons">
+          <button class="btn btn-flag" onclick="triggerRedFlag('rfChest')" data-i18n="rfChest">Severe chest pain</button>
+          <button class="btn btn-flag" onclick="triggerRedFlag('rfStroke')" data-i18n="rfStroke">Face drooping / arm weakness</button>
         </div>
       </div>
 
-      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
-        <button class="btn btn-outline" onclick="goToStep(2)" data-i18n="back">Back</button>
-        <button class="btn btn-primary" onclick="goToStep(4)" style="flex: 1;" data-i18n="s3Next">Proceed to Document Scanner &rarr;</button>
+      <div class="step-actions">
+        <button class="btn btn-outline" onclick="goToStep(2)"><i data-icon="arrowLeft"></i><span data-i18n="back">Back</span></button>
+        <button class="btn btn-primary" onclick="goToStep(4)" data-i18n="s3Next">Continue to documents</button>
       </div>
-    </div>
+    </section>
 
-    <!-- Step 4: Medical Document OCR Scanner -->
-    <div id="step4Card" class="card" style="display: none;">
-      <h3 class="card-title" data-i18n="s4Title">📄 Scan Old Prescriptions & Lab Reports</h3>
-      <p style="color: var(--text-muted); margin-bottom: 1.5rem;" data-i18n="s4Desc">
-        Upload physical paper prescriptions, lab reports, or discharge summaries. MediKiosk OCR extracts diagnoses, active medications, and flags abnormal lab values.
-      </p>
+    <!-- Step 4: Document scanner -->
+    <section id="step4Card" class="card" style="display: none;">
+      <h3 class="card-title" data-i18n="s4Title">Scan old prescriptions and lab reports</h3>
+      <p class="lead" data-i18n="s4Desc">Upload old prescriptions, lab reports or discharge summaries for the doctor to see.</p>
 
-      <div style="border: 2px dashed var(--primary); background: var(--primary-light); padding: 2.5rem; text-align: center; border-radius: 12px; margin-bottom: 1.5rem; cursor: pointer;" onclick="triggerFileUpload()">
-        <div style="font-size: 3rem; margin-bottom: 0.5rem;">📥</div>
-        <h4 style="color: var(--primary-dark);" data-i18n="uploadTitle">Tap here to upload a prescription / lab report</h4>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem;" data-i18n="uploadSub">Photos or PDFs of printed or handwritten documents</p>
+      <div class="dropzone" role="button" tabindex="0" onclick="triggerFileUpload()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); triggerFileUpload(); }">
+        <i data-icon="upload"></i>
+        <h4 data-i18n="uploadTitle">Tap here to upload a prescription / lab report</h4>
+        <p data-i18n="uploadSub">Photos or PDFs of printed or handwritten documents</p>
         <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect(event)">
       </div>
 
-      <!-- OCR Extracted Results Box -->
-      <div id="ocrResultBox" style="display: none; background: white; border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem; margin-bottom: 1.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
-          <h4 style="color: var(--success); display: flex; align-items: center; gap: 6px;">
-            <span data-i18n="ocrDone">✅ Document received</span> (<span id="ocrFileName"></span>)
-          </h4>
+      <div id="ocrResultBox" class="ocr-result" style="display: none;">
+        <div class="ocr-head">
+          <h4><i data-icon="checkCircle"></i><span data-i18n="ocrDone">Document received</span> <span class="muted" style="font-weight: 400;">(<span id="ocrFileName"></span>)</span></h4>
           <span class="badge badge-yellow" data-i18n="ocrBadge">Demo OCR — doctor to verify</span>
         </div>
-        
         <div class="grid-2">
-          <div style="background: #f8fafc; padding: 0.8rem; border-radius: 8px;">
-            <strong style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="ocrMeds">Medicines found:</strong>
-            <ul id="ocrMedList" style="margin-left: 1.2rem; font-size: 0.9rem; margin-top: 0.4rem;">
+          <div class="panel">
+            <p class="panel-title" data-i18n="ocrMeds">Medicines found:</p>
+            <ul id="ocrMedList">
               <li>Tab. Amlodipine 5mg OD</li>
               <li>Sanjivani Vati 250mg BD</li>
             </ul>
           </div>
-          <div style="background: var(--danger-light); padding: 0.8rem; border-radius: 8px; border: 1px solid #fca5a5;">
-            <strong style="font-size: 0.85rem; color: var(--danger);" data-i18n="ocrLabs">Abnormal lab values:</strong>
-            <ul id="ocrLabList" style="margin-left: 1.2rem; font-size: 0.9rem; margin-top: 0.4rem; color: var(--danger); font-weight: 600;">
+          <div class="panel lab-flagged">
+            <p class="panel-title" data-i18n="ocrLabs">Abnormal lab values:</p>
+            <ul id="ocrLabList">
               <li>HbA1c: 8.5% (HIGH)</li>
               <li>Total Cholesterol: 235 mg/dL (HIGH)</li>
             </ul>
@@ -220,62 +194,54 @@
         </div>
       </div>
 
-      <div style="display: flex; gap: 1rem;">
-        <button class="btn btn-outline" onclick="goToStep(3)" data-i18n="back">Back</button>
-        <button id="submitIntakeBtn" class="btn btn-primary" onclick="submitKioskIntake()" style="flex: 1; padding: 1rem; font-size: 1.05rem;" data-i18n="submitBtn">
-          🚀 Finish & Send to Doctor &rarr;
-        </button>
+      <div class="step-actions">
+        <button class="btn btn-outline" onclick="goToStep(3)"><i data-icon="arrowLeft"></i><span data-i18n="back">Back</span></button>
+        <button id="submitIntakeBtn" class="btn btn-primary" onclick="submitKioskIntake()" data-i18n="submitBtn">Finish and send to doctor</button>
       </div>
-    </div>
+    </section>
 
-    <!-- Step 5: Finished Receipt Token -->
-    <div id="step5Card" class="card" style="display: none; text-align: center; padding: 3rem 2rem;">
-      <div style="font-size: 4rem; margin-bottom: 0.5rem;">🎉</div>
-      <h2 style="color: var(--success); font-size: 2rem;" data-i18n="s5Title">Check-in Complete!</h2>
-      <p style="color: var(--text-muted); margin-top: 0.5rem;" data-i18n="s5Desc">
-        Your clinical intake summary and digitized documents have been linked to your Aadhaar/ABHA ID and pushed to the physician's screen.
-      </p>
+    <!-- Step 5: Token -->
+    <section id="step5Card" class="card finish" style="display: none;">
+      <div class="done-mark"><i data-icon="check"></i></div>
+      <h2 data-i18n="s5Title">Check-in complete</h2>
+      <p data-i18n="s5Desc">Your details have been sent to the doctor and linked to your Aadhaar / ABHA ID.</p>
 
-      <div style="background: #f8fafc; max-width: 400px; margin: 2rem auto; padding: 1.5rem; border-radius: 12px; border: 2px dashed var(--primary);">
-        <span class="badge badge-blue" style="font-size: 0.8rem;" data-i18n="tokenLabel">OPD Consultation Token</span>
-        <h1 id="tokenDisplay" style="font-size: 3rem; font-weight: 900; color: var(--primary-dark); margin: 0.5rem 0;">—</h1>
-        <p style="font-size: 0.9rem; font-weight: 600;"><span data-i18n="patientLabel">Patient:</span> <span id="tokenPatientName"></span></p>
-        <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="roomNote">Please proceed to Room 104 (OPD) and wait for your token to be called.</p>
+      <div class="token-slip">
+        <div class="slip-head"><span data-i18n="tokenLabel">OPD Consultation Token</span><span>AIIA</span></div>
+        <div class="slip-number" id="tokenDisplay">—</div>
+        <div class="slip-name"><span data-i18n="patientLabel">Patient:</span> <span id="tokenPatientName"></span></div>
+        <div class="slip-tear"></div>
+        <div class="slip-foot" data-i18n="roomNote">Please go to Room 104 (OPD) and wait for your token to be called.</div>
       </div>
 
-      <p id="tokenPriorityNote" style="display: none; max-width: 520px; margin: 0 auto 1.5rem; padding: 0.9rem; border-radius: 8px; background: var(--danger-light); color: var(--danger); font-weight: 700;"></p>
+      <p id="tokenPriorityNote" style="display: none;"></p>
 
-      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-        <button class="btn btn-outline" onclick="window.print()" style="padding: 0.9rem 1.5rem;" data-i18n="printBtn">🖨️ Print Token</button>
-        <button class="btn btn-primary" onclick="resetKiosk()" style="padding: 0.9rem 1.5rem;" data-i18n="nextBtn">➕ Next Patient</button>
-        <a href="doctor.html" class="btn btn-ayush" style="padding: 0.9rem 2rem;" data-i18n="doctorBtn">Open Doctor Dashboard &rarr;</a>
+      <div class="finish-actions">
+        <button class="btn btn-outline" onclick="window.print()"><i data-icon="printer"></i><span data-i18n="printBtn">Print token</span></button>
+        <button class="btn btn-primary" onclick="resetKiosk()"><i data-icon="plus"></i><span data-i18n="nextBtn">Next patient</span></button>
+        <a href="doctor.html" class="btn btn-quiet" data-i18n="doctorBtn">Open doctor dashboard</a>
       </div>
-    </div>
+    </section>
 
   </main>
 
-  <!-- Emergency Red Flag Alert Modal -->
-  <div id="redFlagModal" class="modal-overlay" style="display: none;">
+  <!-- Emergency red-flag alert -->
+  <div id="redFlagModal" class="modal-overlay" style="display: none;" role="alertdialog" aria-modal="true" aria-labelledby="emTitle">
     <div class="modal-card">
-      <div style="display: flex; align-items: center; gap: 12px; color: var(--danger); margin-bottom: 1rem;">
-        <span style="font-size: 2.5rem;">🚨</span>
+      <div class="alert-head">
+        <i data-icon="alert"></i>
         <div>
-          <h2 style="font-size: 1.4rem;" data-i18n="emTitle">EMERGENCY ALERT</h2>
-          <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="emSub">A serious symptom was detected</p>
+          <h2 id="emTitle" data-i18n="emTitle">Emergency alert</h2>
+          <p data-i18n="emSub">A serious symptom was detected</p>
         </div>
       </div>
-      <p style="font-size: 1.05rem; font-weight: 600; color: #7f1d1d; margin-bottom: 1rem;" id="redFlagText">
-        "Severe crushing chest pain with radiation to arm"
-      </p>
-      <div style="background: #fef2f2; padding: 1rem; border-radius: 8px; font-size: 0.9rem; color: #991b1b; margin-bottom: 1.5rem;" data-i18n="emNote">
-        ⚠️ You have been moved to the top of the doctor's queue. A nurse has been alerted. Please stay at the kiosk.
-      </div>
-      <button class="btn btn-danger" style="width: 100%; padding: 0.8rem;" onclick="closeRedFlagModal()" data-i18n="emAck">
-        OK, continue
-      </button>
+      <p class="alert-quote" id="redFlagText">"Severe crushing chest pain with radiation to arm"</p>
+      <div class="alert-note" data-i18n="emNote">You have been moved to the top of the doctor's queue. A nurse has been alerted. Please stay at the kiosk.</div>
+      <button class="btn btn-danger btn-block btn-lg" onclick="closeRedFlagModal()" data-i18n="emAck">OK, continue</button>
     </div>
   </div>
 
+  <script src="ui.js"></script>
   <script src="i18n.js"></script>
   <script src="kioskApp.js"></script>
 </body>

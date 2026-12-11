@@ -3,85 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MediKiosk — AI Patient Intake & Interconnected Health Hub</title>
+  <title>MediKiosk — Patient intake and connected health records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header class="navbar">
     <a href="index.html" class="brand">
-      <div class="brand-logo">MK</div>
+      <div class="brand-logo"><i data-icon="leaf"></i></div>
       <div class="brand-text">
-        <h1>MediKiosk AI</h1>
-        <p>Ministry of Ayush & AIIA — Problem Statement 26047</p>
+        <h1>MediKiosk</h1>
+        <p>Ministry of Ayush and AIIA, problem statement 26047</p>
       </div>
     </a>
-    <div class="nav-links">
-      <a href="kiosk.html" class="nav-btn">📱 Patient Kiosk</a>
-      <a href="doctor.html" class="nav-btn">🩺 Doctor Dashboard</a>
-      <a href="network.html" class="nav-btn">🌐 Inter-Hospital & Pharmacy Hub</a>
-    </div>
+    <nav class="nav-links" aria-label="Main">
+      <a href="kiosk.html" class="nav-btn"><i data-icon="kiosk"></i><span class="label">Patient kiosk</span></a>
+      <a href="doctor.html" class="nav-btn"><i data-icon="stethoscope"></i><span class="label">Doctor<span class="label-long"> workstation</span></span></a>
+      <a href="network.html" class="nav-btn"><i data-icon="network"></i><span class="label">Network<span class="label-long"> hub</span></span></a>
+    </nav>
   </header>
 
   <main class="container">
-    <div style="text-align: center; margin: 3rem 0;">
-      <span class="badge badge-green" style="font-size: 0.9rem; padding: 0.4rem 1rem;">National Health Tech Innovation</span>
-      <h2 style="font-size: 2.5rem; font-weight: 800; margin-top: 0.8rem; color: #0f172a;">AI Clinical Intake & Interconnected Health Platform</h2>
-      <p style="max-width: 800px; margin: 1rem auto; font-size: 1.1rem; color: #64748b;">
-        Automating patient history acquisition in high-density OPDs with Multilingual Voice & Touch AI, AYUSH Dashavidha Pariksha, OCR Document Scanner, Red-Flag Triage, Doctor Dashboard, Diagnostic Lab Dispatch, E-Prescriptions, and Aadhaar Unified Health Records.
-      </p>
-    </div>
 
-    <div class="grid-3">
-      
-      <!-- Card 1: Kiosk -->
-      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📱</div>
-          <h3 class="card-title">Patient Self-Service Kiosk</h3>
-          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.2rem;">
-            Multilingual voice + touch conversational intake. Supports Allopathic (SOCRATES) & AYUSH (Dashavidha Pariksha) modes with prescription OCR scanner and automated Red-Flag triage.
-          </p>
+    <section class="hero">
+      <div>
+        <p class="hero-eyebrow">For the OPD at All India Institute of Ayurveda, New Delhi</p>
+        <h2>Case history taken at the kiosk, ready on the doctor's screen</h2>
+        <p class="hero-sub">
+          Patients answer by voice or touch in Hindi, Tamil, Telugu or English. MediKiosk flags emergencies,
+          reads old prescriptions and lab reports, and gives the doctor a summary to review, with Ayurvedic
+          and allopathic history side by side.
+        </p>
+        <div class="hero-actions">
+          <a href="kiosk.html" class="btn btn-primary btn-lg">Start a check-in</a>
+          <a href="doctor.html" class="btn btn-outline btn-lg">Open doctor workstation</a>
         </div>
-        <a href="kiosk.html" class="btn btn-primary" style="width: 100%;">Launch Patient Kiosk &rarr;</a>
       </div>
 
-      <!-- Card 2: Doctor Dashboard -->
-      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🩺</div>
-          <h3 class="card-title">Doctor's Clinical Workstation</h3>
-          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.2rem;">
-            Real-time OPD queue with Emergency Red-Flag prioritization. Review & edit AI-generated clinical summaries, inspect OCR document timelines, order lab tests, and write e-prescriptions.
+      <div class="preview" aria-hidden="true">
+        <div class="preview-sheet">
+          <div class="sheet-head">
+            <div>
+              <h3>Ramesh Sharma</h3>
+              <p class="sheet-meta">52, male, AYUSH intake, checked in 10:15</p>
+            </div>
+            <span class="triage triage-urgent">Urgent</span>
+          </div>
+          <p class="sheet-summary">
+            Exertional chest heaviness and knee pain for 2 weeks. Vata-Pitta Prakriti with Manda Agni.
+            Old report shows cholesterol 235 mg/dL.
           </p>
+          <dl>
+            <dt>Prakriti</dt><dd>Vata-Pitta</dd>
+            <dt>Koshtha</dt><dd>Krura</dd>
+            <dt>Allergies</dt><dd>Penicillin</dd>
+            <dt>Red flag</dt><dd style="color: var(--danger);">Chest tightness on exertion</dd>
+          </dl>
         </div>
-        <a href="doctor.html" class="btn btn-ayush" style="width: 100%;">Open Doctor Dashboard &rarr;</a>
-      </div>
-
-      <!-- Card 3: Network Hub -->
-      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🌐</div>
-          <h3 class="card-title">Inter-Hospital & Pharmacy Network</h3>
-          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.2rem;">
-            Unified Health Record (UHR) explorer linked to Aadhaar/ABHA. Connects AIIA, AIIMS, Safdarjung, diagnostic lab result uploads, and Jan Aushadhi pharmacy e-prescription fulfillment.
-          </p>
+        <div class="token-slip">
+          <div class="slip-head"><span>AIIA OPD token</span><span class="triage triage-urgent">Urgent</span></div>
+          <div class="slip-number">OPD-042</div>
+          <div class="slip-name">Ramesh Sharma</div>
+          <div class="slip-tear"></div>
+          <div class="slip-foot">Room 104. Wait for your token to be called.</div>
         </div>
-        <a href="network.html" class="btn btn-violet" style="width: 100%;">Explore Network Hub &rarr;</a>
       </div>
+    </section>
 
-    </div>
+    <section class="entry-list" aria-label="Open a part of MediKiosk">
+      <a href="kiosk.html" class="entry">
+        <span class="icon-box"><i data-icon="kiosk"></i></span>
+        <h3>Patient kiosk</h3>
+        <p>Voice and touch check-in in four languages. Allopathic (SOCRATES) or AYUSH (Dashavidha Pariksha) intake, document scanning and red-flag checks.</p>
+        <span class="entry-link">Start a check-in</span>
+      </a>
+      <a href="doctor.html" class="entry">
+        <span class="icon-box"><i data-icon="stethoscope"></i></span>
+        <h3>Doctor workstation</h3>
+        <p>The OPD queue with emergencies first. Review and edit the case summary, see scanned documents, order lab tests and write e-prescriptions.</p>
+        <span class="entry-link">Open workstation</span>
+      </a>
+      <a href="network.html" class="entry">
+        <span class="icon-box"><i data-icon="network"></i></span>
+        <h3>Hospital, lab and pharmacy network</h3>
+        <p>Health records linked to Aadhaar and ABHA across AIIA, AIIMS and Safdarjung. Labs upload results, Jan Aushadhi pharmacies fill e-prescriptions.</p>
+        <span class="entry-link">Open network hub</span>
+      </a>
+    </section>
 
-    <!-- Live System Overview Section -->
-    <div class="card" style="margin-top: 3rem; background: #f0fdf4; border-color: #bbf7d0;">
-      <h3 class="card-title" style="color: #166534;">
-        🌿 Ministry of Ayush & All India Institute of Ayurveda Integration
-      </h3>
-      <p style="color: #14532d; font-size: 0.95rem;">
-        MediKiosk natively integrates Ayurvedic history taking (Trividha, Ashtavidha, and Dashavidha Pariksha) alongside standard Allopathic history taking, capturing Prakriti, Vikriti, Agni, Koshtha, and Ahara-Vihara parameters within 2 minutes of patient arrival.
-      </p>
-    </div>
+    <section class="ayush-band">
+      <h3>Ayurvedic history taking, alongside allopathic</h3>
+      <div>
+        <p>
+          Built with the Ministry of Ayush and the All India Institute of Ayurveda. MediKiosk records Trividha,
+          Ashtavidha and Dashavidha Pariksha next to standard allopathic history, so the doctor sees the
+          patient's constitution and digestion within two minutes of arrival.
+        </p>
+        <div class="ayush-terms">
+          <span class="badge">Prakriti</span><span class="badge">Vikriti</span><span class="badge">Agni</span>
+          <span class="badge">Koshtha</span><span class="badge">Ahara-Vihara</span>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <script src="ui.js"></script>
 </body>
 </html>
